@@ -21,6 +21,8 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){html{scroll-padding-top:104px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
@@ -98,6 +100,10 @@ code{overflow-wrap:anywhere}
 .uhead{background:var(--sky);color:var(--skyink);padding-bottom:0}
 .uhead .kicker{font-family:Outfit,sans-serif;font-size:18px;opacity:.85}
 .uhead p{max-width:44em}
+.uhead h2.uh{font-size:clamp(32px,4.6vw,48px);line-height:1.05}
+.usec + .usec .uhead{border-top:1px solid rgba(16,34,58,.12)}
+.theory h3.th{font-size:clamp(23px,2.8vw,30px)}
+.uhead .tabs{position:relative}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:18px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:46px;border:0;background:transparent;color:var(--skyink);padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600}
@@ -105,8 +111,8 @@ code{overflow-wrap:anywhere}
 
 /* teoría */
 .secnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-.secnav a{flex:none;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink);white-space:nowrap}
-.secnav a:hover{border-color:var(--c1)}
+.secnav button{flex:none;min-height:40px;background:transparent;cursor:pointer;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink);white-space:nowrap}
+.secnav button:hover{border-color:var(--c1)}
 .theory article{padding:22px 0;border-bottom:1px solid var(--line)}
 .theory article:last-child{border-bottom:0}
 .key{background:var(--bg2);border-radius:12px;padding:14px 18px;margin:14px 0}

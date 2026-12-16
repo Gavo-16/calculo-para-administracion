@@ -46,7 +46,6 @@
     return ro;
   }
   let observers = [];
-  const clearObs = () => { observers.forEach((o) => o.disconnect()); observers = []; };
 
   // expresión → TeX (vista previa de lo que escribe el estudiante)
   function toTeX(n) {
@@ -170,33 +169,32 @@
   }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // ------------------------------------------------------------ rutas
-  let current = '';
-  function route() {
-    const parts = location.hash.replace(/^#\/?/, '').split('/');
-    const a = parts[0] || 'home', b = parts[1];
-    document.querySelectorAll('#nav a').forEach((l) => l.classList.toggle('on', l.dataset.r === a));
-    clearObs();
-    if (a !== current) window.scrollTo(0, 0);
-    current = a;
-    if (byId[a]) unitView(byId[a], b || 'teoria');
-    else if (a === 'practica') practiceView();
-    else if (a === 'formulario') formulasView();
-    else homeView();
-  }
-  window.addEventListener('hashchange', route);
+  // ------------------------------------------------------------ página única
+  const obsBy = {};
+  function useObs(key) { (obsBy[key] || []).forEach((o) => o.disconnect()); observers = obsBy[key] = []; }
+  let GN = 0; // contador global de tarjetas generadas
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const goTo = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: smooth(), block: 'start' }); };
 
-  // ------------------------------------------------------------ inicio
   function progressOf(u) {
     const n = u.exercises.length;
     const d = u.exercises.filter((_, i) => S.done[`${u.id}-${i}`]).length;
     return { n, d, pct: Math.round(100 * d / n) };
   }
+  function unitCards() {
+    return UNITS.map((u) => {
+      const p = progressOf(u);
+      return `<a class="unit" href="#${u.id}"><span class="num">${u.n}</span><h3>${u.title}</h3><p>${u.blurb}</p>
+        <div class="bar" aria-hidden="true"><i style="width:${p.pct}%"></i></div><small>${p.d} de ${p.n} ejercicios resueltos · ${esc(u.evals)}</small></a>`;
+    }).join('');
+  }
+  const refreshCards = () => { const g = document.getElementById('units-grid'); if (g) g.innerHTML = unitCards(); };
 
-  function homeView() {
+  const TABS = [['teoria', 'Teoría'], ['ejemplos', 'Ejemplos'], ['interactivo', 'Interactivo'], ['ejercicios', 'Ejercicios'], ['practica', 'Práctica ilimitada']];
+
+  function build() {
     const upcoming = SCHEDULE.filter((e) => parseD(e.end || e.d) >= today);
-    const nextUnit = (upcoming.find((e) => e.u) || {}).u || 'u1';
-    const nu = byId[nextUnit];
+    const nu = byId[(upcoming.find((e) => e.u) || {}).u || 'u1'];
     const evs = upcoming.filter((e) => e.k !== 'libre').slice(0, 3).map((e) => {
       const d0 = parseD(e.d), d1 = parseD(e.end || e.d), dd = dayDiff(d0);
       const running = d0 <= today && d1 >= today && e.end;
@@ -204,76 +202,106 @@
       const big = running ? 'Ahora' : dd === 0 ? 'Hoy' : dd === 1 ? '1 día' : `${dd} días`;
       return `<div class="ev ${e.k === 'parcial' || e.k === 'tarea' ? 'hot' : ''}"><b>${big}</b><div>${esc(e.t)}</div><small>${fmtD(d0)}${e.end ? ' – ' + fmtD(d1) : ''} · ${when}</small></div>`;
     }).join('') || '<p>El curso ya terminó. Puedes seguir practicando con cualquier unidad.</p>';
-
-    const units = UNITS.map((u) => {
-      const p = progressOf(u);
-      return `<a class="unit" href="#/${u.id}"><span class="num">${u.n}</span><h3>${u.title}</h3><p>${u.blurb}</p>
-        <div class="bar" aria-hidden="true"><i style="width:${p.pct}%"></i></div><small>${p.d} de ${p.n} ejercicios resueltos · ${esc(u.evals)}</small></a>`;
-    }).join('');
-
     const tl = SCHEDULE.map((e) => {
       const d0 = parseD(e.d), d1 = parseD(e.end || e.d);
       const cls = d1 < today ? 'past' : (d0 <= today && d1 >= today ? 'now' : '');
       const chip = { clase: 'Clases', tarea: 'Entrega', parcial: 'Examen', libre: 'Libre' }[e.k];
-      const label = e.u && e.k === 'clase' ? `<a href="#/${e.u}">${esc(e.t)}</a>` : esc(e.t);
+      const label = e.u && e.k === 'clase' ? `<a href="#${e.u}">${esc(e.t)}</a>` : esc(e.t);
       return `<div class="row ${cls}"><span class="d">${fmtD(d0)}${e.end ? ' – ' + fmtD(d1) : ''}</span><span>${label}</span><span class="chip ${e.k}">${chip}</span></div>`;
     }).join('');
+    const unitSecs = UNITS.map((u) => `<section id="${u.id}" class="usec">
+      <div class="band uhead"><div class="wrap">
+        <div class="kicker">Unidad ${u.n}</div><h2 class="uh">${u.title}</h2><p>${u.blurb}</p><p style="opacity:.85">${esc(u.evals)}</p>
+        <div class="tabs" role="tablist" id="${u.id}-tabs">${TABS.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div>
+      </div></div>
+      <div class="band"><div class="wrap" id="${u.id}-tabc"></div></div></section>`).join('');
 
     html(app, `
-    <section class="band hero"><div class="wrap">
+    <section class="band hero" id="inicio"><div class="wrap">
       <div>
         <h1>Cálculo para Administración</h1>
         <p class="lead">Aprende cada tema con explicaciones cortas, ejemplos resueltos paso a paso y gráficas que puedes mover. Luego practica con ejercicios que se corrigen solos y generadores que crean problemas nuevos cada vez.</p>
-        <div class="cta"><a class="btn" href="#/${nu.id}">Ir a la unidad ${nu.n}: ${esc(nu.title)}</a><a class="btn ghost" href="#/practica">Práctica ilimitada</a></div>
+        <div class="cta"><a class="btn" href="#${nu.id}">Ir a la unidad ${nu.n}: ${esc(nu.title)}</a><a class="btn ghost" href="#practica">Práctica ilimitada</a></div>
       </div>
       <div class="card" id="hero-lab"></div>
     </div></section>
     <section class="band"><div class="wrap"><h2>Lo que viene</h2><div class="next">${evs}</div></div></section>
-    <section class="band" style="padding-top:0"><div class="wrap"><h2>Unidades del curso</h2><div class="units">${units}</div></div></section>
+    <section class="band" style="padding-top:0"><div class="wrap"><h2>Unidades del curso</h2><div class="units" id="units-grid">${unitCards()}</div></div></section>
     <section class="band" style="background:var(--bg2)"><div class="wrap"><h2>Cómo estudiar con esta página</h2><div class="steps4">
       <div><b>Lee la teoría</b>Cada unidad resume las definiciones, reglas y procedimientos que se usan en clase.</div>
       <div><b>Sigue los ejemplos</b>Intenta cada ejemplo antes de abrirlo y revela la solución paso a paso.</div>
       <div><b>Experimenta</b>En “Interactivo” mueves gráficas para ver el límite, la tangente o el máximo.</div>
       <div><b>Practica hasta dominarlo</b>Ejercicios con corrección inmediata, pista y solución, y generadores sin límite.</div>
     </div></div></section>
-    <section class="band"><div class="wrap narrow"><h2>Cronograma</h2><p class="muted">Clases martes a jueves, exámenes los lunes y entregas de tarea los domingos (11:59 p. m.).</p><div class="tl">${tl}</div></div></section>`);
+    ${unitSecs}
+    <section id="practica">
+      <div class="band uhead" style="padding-bottom:clamp(28px,4vw,56px)"><div class="wrap"><div class="kicker">Todo el curso</div><h2 class="uh">Práctica ilimitada</h2>
+      <p>Problemas generados al azar con corrección inmediata y solución paso a paso. Las derivadas se comprueban aunque las escribas de otra forma equivalente.</p></div></div>
+      <div class="band"><div class="wrap narrow" id="prac-gp"></div></div></section>
+    <section id="formulario">
+      <div class="band uhead" style="padding-bottom:clamp(28px,4vw,56px)"><div class="wrap"><div class="kicker">Repaso rápido</div><h2 class="uh">Formulario</h2><p>Todo lo esencial del curso en un vistazo. Se imprime bien (Ctrl + P).</p></div></div>
+      <div class="band"><div class="wrap"><div class="fgrid">${FORMULAS.map((f) => `<div class="box"><h3><span class="n">${byId[f.u].n}</span><a href="#${f.u}" style="color:inherit">${byId[f.u].title}</a></h3><ul>${f.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('')}</div></div></div></section>
+    <section class="band" id="cronograma"><div class="wrap narrow"><h2>Cronograma</h2><p class="muted">Clases martes a jueves, exámenes los lunes y entregas de tarea los domingos (11:59 p. m.).</p><div class="tl">${tl}</div></div></section>`);
+
+    useObs('hero');
     tangentLab(document.getElementById('hero-lab'), true);
+    UNITS.forEach((u) => {
+      document.getElementById(`${u.id}-tabs`).addEventListener('click', (e) => {
+        const b = e.target.closest('[data-t]');
+        if (b) showTab(u, b.dataset.t);
+      });
+      showTab(u, 'teoria');
+    });
+    genPanel(document.getElementById('prac-gp'), UNITS.flatMap((u) => u.gens), true);
+    spy();
   }
 
-  // ------------------------------------------------------------ unidad
-  const TABS = [['teoria', 'Teoría'], ['ejemplos', 'Ejemplos'], ['interactivo', 'Interactivo'], ['ejercicios', 'Ejercicios'], ['practica', 'Práctica ilimitada']];
-
-  function unitView(u, tab) {
+  function showTab(u, tab, scroll) {
     if (!TABS.some((t) => t[0] === tab)) tab = 'teoria';
-    html(app, `<section class="band uhead"><div class="wrap">
-      <div class="kicker">Unidad ${u.n}</div><h1>${u.title}</h1><p>${u.blurb}</p><p style="opacity:.85">${esc(u.evals)}</p>
-      <div class="tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
-    </div></section><section class="band"><div class="wrap" id="tabc"></div></section>`);
-    app.querySelector('.tabs').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-t]');
-      if (b) location.hash = `#/${u.id}/${b.dataset.t}`;
-    });
-    const c = document.getElementById('tabc');
+    document.querySelectorAll(`#${u.id}-tabs [data-t]`).forEach((b) => { const on = b.dataset.t === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    useObs(u.id);
+    const c = document.getElementById(`${u.id}-tabc`);
     ({ teoria: theoryTab, ejemplos: examplesTab, interactivo: labsTab, ejercicios: exercisesTab, practica: unitPracticeTab })[tab](u, c);
+    if (scroll) goTo(`${u.id}-tabs`);
+  }
+  // botones "ir a otra pestaña" dentro del contenido de una unidad
+  app.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    const [uid, tab] = b.dataset.go.split(':');
+    showTab(byId[uid], tab, true);
+  });
+
+  // resalta en el menú la sección visible
+  function spy() {
+    const ids = ['inicio', ...UNITS.map((u) => u.id), 'practica', 'formulario', 'cronograma'];
+    const nav = document.getElementById('nav');
+    const links = [...nav.querySelectorAll('a')];
+    const set = (id) => links.forEach((l) => {
+      const on = l.dataset.r === id;
+      l.classList.toggle('on', on);
+      if (on && (l.offsetLeft < nav.scrollLeft || l.offsetLeft + l.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollTo({ left: l.offsetLeft - 16, behavior: 'auto' });
+    });
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) set(en.target.id); }), { rootMargin: '-40% 0px -55% 0px' });
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
 
   function theoryTab(u, c) {
     html(c, `<div class="narrow theory">
-      <div class="secnav scroll">${u.theory.map((s, i) => `<a href="#/${u.id}/teoria" data-s="${i}">${s.t}</a>`).join('')}</div>
-      ${u.theory.map((s, i) => `<article id="${u.id}-s${i}"><h2>${s.t}</h2>${s.h}</article>`).join('')}
-      <div class="row-btns" style="margin-top:20px"><a class="btn" href="#/${u.id}/ejemplos">Ver ejemplos resueltos</a><a class="btn ghost" href="#/${u.id}/ejercicios">Ir a los ejercicios</a></div>
+      <div class="secnav scroll">${u.theory.map((s, i) => `<button type="button" data-s="${i}">${s.t}</button>`).join('')}</div>
+      ${u.theory.map((s, i) => `<article id="${u.id}-s${i}"><h3 class="th">${s.t}</h3>${s.h}</article>`).join('')}
+      <div class="row-btns" style="margin-top:20px"><button class="btn" data-go="${u.id}:ejemplos">Ver ejemplos resueltos</button><button class="btn ghost" data-go="${u.id}:ejercicios">Ir a los ejercicios</button></div>
     </div>`);
     c.querySelector('.secnav').addEventListener('click', (e) => {
       const a = e.target.closest('[data-s]');
-      if (!a) return;
-      e.preventDefault();
-      document.getElementById(`${u.id}-s${a.dataset.s}`).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (a) goTo(`${u.id}-s${a.dataset.s}`);
     });
   }
 
   function examplesTab(u, c) {
-    html(c, `<div class="narrow"><p>Intenta cada ejemplo por tu cuenta y luego revela los pasos uno por uno para comparar.</p><div class="list" id="exl"></div></div>`);
-    const list = c.querySelector('#exl');
+    html(c, `<div class="narrow"><p>Intenta cada ejemplo por tu cuenta y luego revela los pasos uno por uno para comparar.</p><div class="list"></div>
+      <div class="row-btns" style="margin-top:20px"><button class="btn" data-go="${u.id}:interactivo">Ver el interactivo</button><button class="btn ghost" data-go="${u.id}:ejercicios">Ir a los ejercicios</button></div></div>`);
+    const list = c.querySelector('.list');
     u.examples.forEach((ex, i) => {
       const box = document.createElement('div');
       box.className = 'box';
@@ -292,35 +320,37 @@
         else bn.textContent = 'Siguiente paso';
       };
       bn.onclick = step;
-      ba.onclick = () => { while (k < ex.s.length) step(); step(); };
+      ba.onclick = () => { while (k < ex.s.length) step(); };
       list.appendChild(box);
     });
   }
 
   function exercisesTab(u, c) {
     const p = progressOf(u);
-    html(c, `<div class="narrow"><p>Resuelve en papel y escribe tu respuesta. <b id="prog">${p.d} de ${p.n}</b> resueltos en esta unidad.</p><div class="bar" style="margin-bottom:20px"><i id="progbar" style="width:${p.pct}%"></i></div><div class="list" id="exs"></div>
-      <div class="row-btns" style="margin-top:20px"><a class="btn" href="#/${u.id}/practica">Seguir con práctica ilimitada</a></div></div>`);
-    const list = c.querySelector('#exs');
+    html(c, `<div class="narrow"><p>Resuelve en papel y escribe tu respuesta. <b class="prog">${p.d} de ${p.n}</b> resueltos en esta unidad.</p><div class="bar" style="margin-bottom:20px"><i class="progbar" style="width:${p.pct}%"></i></div><div class="list"></div>
+      <div class="row-btns" style="margin-top:20px"><button class="btn" data-go="${u.id}:practica">Seguir con práctica ilimitada</button></div></div>`);
+    const list = c.querySelector('.list');
     u.exercises.forEach((ex, i) => {
       const id = `${u.id}-${i}`;
       list.appendChild(exCard(ex, `ex-${id}`, `Ejercicio ${i + 1}`, (ok) => {
         if (ok && !S.done[id]) {
           S.done[id] = true; save();
           const q = progressOf(u);
-          c.querySelector('#prog').textContent = `${q.d} de ${q.n}`;
-          c.querySelector('#progbar').style.width = q.pct + '%';
+          c.querySelector('.prog').textContent = `${q.d} de ${q.n}`;
+          c.querySelector('.progbar').style.width = q.pct + '%';
+          refreshCards();
         }
       }, S.done[id]));
     });
   }
 
   function unitPracticeTab(u, c) {
-    html(c, `<div class="narrow"><p>Cada vez que pidas otro, el ejercicio cambia. Elige un tema:</p><div id="gp"></div></div>`);
-    genPanel(c.querySelector('#gp'), u.gens);
+    html(c, `<div class="narrow"><p>Cada vez que pidas otro, el ejercicio cambia. Elige un tema:</p><div class="gp"></div></div>`);
+    genPanel(c.querySelector('.gp'), u.gens);
   }
 
   // ------------------------------------------------------------ práctica ilimitada
+  const statEls = [];
   function genPanel(c, keys, grouped) {
     let sel = keys[0];
     let mix = false;
@@ -328,13 +358,12 @@
       ? UNITS.map((u) => `<div class="grp">Unidad ${u.n} · ${u.title}</div><div class="chips">${u.gens.map((k) => `<button data-k="${k}">${GENS[k].t}</button>`).join('')}</div>`).join('') + `<div class="grp">Todo el curso</div><div class="chips"><button data-k="__mix">Mezcla aleatoria</button></div>`
       : `<div class="chips">${keys.map((k) => `<button data-k="${k}">${GENS[k].t}</button>`).join('')}<button data-k="__mix">Mezcla</button></div>`;
     html(c, `${chips}
-      <div class="stats"><div><b id="st-ok">${S.prac.ok}</b><small>aciertos</small></div><div><b id="st-tot">${S.prac.total}</b><small>intentos</small></div><div><b id="st-str">${S.prac.streak}</b><small>racha actual</small></div><div><b id="st-best">${S.prac.best}</b><small>mejor racha</small></div></div>
-      <div id="gcard"></div>
-      <div class="row-btns"><button class="btn acc" id="gnext">Otro ejercicio</button></div>`);
-    const upd = () => {
-      c.querySelector('#st-ok').textContent = S.prac.ok; c.querySelector('#st-tot').textContent = S.prac.total;
-      c.querySelector('#st-str').textContent = S.prac.streak; c.querySelector('#st-best').textContent = S.prac.best;
-    };
+      <div class="stats"><div><b data-st="ok"></b><small>aciertos</small></div><div><b data-st="total"></b><small>intentos</small></div><div><b data-st="streak"></b><small>racha actual</small></div><div><b data-st="best"></b><small>mejor racha</small></div></div>
+      <div class="gcard"></div>
+      <div class="row-btns"><button class="btn acc" data-gnext>Otro ejercicio</button></div>`);
+    statEls.push(c);
+    const upd = () => statEls.forEach((p) => p.isConnected && p.querySelectorAll('[data-st]').forEach((b) => { b.textContent = S.prac[b.dataset.st]; }));
+    upd();
     const mark = () => c.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', mix ? b.dataset.k === '__mix' : b.dataset.k === sel));
     let n = 0;
     function gen() {
@@ -342,14 +371,14 @@
       const ex = GENS[k].f();
       n++;
       let counted = false;
-      const card = exCard(ex, `g${n}`, GENS[k].t, (ok) => {
+      const card = exCard(ex, `g${++GN}`, GENS[k].t, (ok) => {
         if (counted) return;
         counted = true;
         S.prac.total++;
         if (ok) { S.prac.ok++; S.prac.streak++; S.prac.best = Math.max(S.prac.best, S.prac.streak); } else S.prac.streak = 0;
         save(); upd();
       });
-      const host = c.querySelector('#gcard');
+      const host = c.querySelector('.gcard');
       host.innerHTML = '';
       host.appendChild(card);
       const first = card.querySelector('input[type=text]');
@@ -361,15 +390,8 @@
       if (b.dataset.k === '__mix') mix = true; else { mix = false; sel = b.dataset.k; }
       mark(); gen();
     });
-    c.querySelector('#gnext').onclick = gen;
+    c.querySelector('[data-gnext]').onclick = gen;
     mark(); gen();
-  }
-
-  function practiceView() {
-    html(app, `<section class="band uhead" style="padding-bottom:clamp(28px,4vw,56px)"><div class="wrap"><div class="kicker">Todo el curso</div><h1>Práctica ilimitada</h1>
-      <p>Problemas generados al azar con corrección inmediata y solución paso a paso. Las derivadas se comprueban aunque las escribas de otra forma equivalente.</p></div></section>
-      <section class="band"><div class="wrap narrow" id="gp"></div></section>`);
-    genPanel(document.getElementById('gp'), UNITS.flatMap((u) => u.gens), true);
   }
 
   // ------------------------------------------------------------ formulario
@@ -405,15 +427,10 @@
       R`\(b=\frac{n\sum xy-\sum x\sum y}{n\sum x^2-(\sum x)^2}\qquad a=\frac{\sum y-b\sum x}{n}\)`,
       R`Dos productos: \(I=p_1q_1+p_2q_2\); \(U=(p_1-c_1)q_1+(p_2-c_2)q_2\)`] }
   ];
-  function formulasView() {
-    html(app, `<section class="band uhead" style="padding-bottom:clamp(28px,4vw,56px)"><div class="wrap"><div class="kicker">Repaso rápido</div><h1>Formulario</h1><p>Todo lo esencial del curso en una página. Se imprime bien (Ctrl + P).</p></div></section>
-    <section class="band"><div class="wrap"><div class="fgrid">${FORMULAS.map((f) => `<div class="box"><h3><span class="n">${byId[f.u].n}</span><a href="#/${f.u}" style="color:inherit">${byId[f.u].title}</a></h3><ul>${f.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('')}</div></div></section>`);
-  }
-
   // ------------------------------------------------------------ laboratorios
   function labsTab(u, c) {
-    html(c, '<div class="labs" id="labs"></div>');
-    const host = c.querySelector('#labs');
+    html(c, '<div class="labs"></div>');
+    const host = c.querySelector('.labs');
     const mk = (title, intro) => {
       const b = document.createElement('div');
       b.className = 'box';
@@ -803,5 +820,16 @@
     observers.push(observe(svg, draw));
   }
 
-  route();
+  if ('scrollRestoration' in history && location.hash.length > 1) history.scrollRestoration = 'manual';
+  build();
+  const ready = Promise.all([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 300))]);
+  const legacy = location.hash.match(/^#\/(u[1-4]|practica|formulario)(?:\/(\w+))?/);
+  if (legacy) {
+    if (byId[legacy[1]] && legacy[2]) showTab(byId[legacy[1]], legacy[2]);
+    history.replaceState(null, '', '#' + legacy[1]);
+    ready.then(() => document.getElementById(legacy[1]).scrollIntoView({ behavior: 'auto' }));
+  } else if (location.hash.length > 1) {
+    const t = document.getElementById(location.hash.slice(1));
+    if (t) ready.then(() => t.scrollIntoView({ behavior: 'auto' }));
+  }
 })();
