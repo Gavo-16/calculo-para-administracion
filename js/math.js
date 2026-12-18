@@ -204,6 +204,26 @@
     return Math.abs(u - ans) <= tol * Math.max(1, Math.abs(ans)) || Math.abs(u - ans) < 0.0051;
   }
 
+  // lista de valores ("-2; 3", "-2, 3", "a = 1 y a = 3"): en una lista la coma separa valores
+  function readList(s) {
+    const t = String(s).replace(/[{}]/g, ' ').replace(/\b[a-z]\s*=/gi, ' ').trim();
+    if (!t) return null;
+    const parts = (t.includes(';') ? t.split(';') : t.split(/,|\s+[yo]\s+/i)).map((q) => q.trim()).filter(Boolean);
+    const vals = parts.map(readNumber);
+    if (!vals.length || vals.some((v) => typeof v !== 'number' || !isFinite(v))) return null;
+    return vals;
+  }
+  // mismo conjunto de números, sin importar orden ni repeticiones
+  function matchSet(user, set, tol) {
+    const v = readList(user);
+    if (!v) return false;
+    tol = tol != null ? tol : 0.01;
+    const close = (a, b) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)) || Math.abs(a - b) < 0.0051;
+    const uniq = (arr) => arr.reduce((o, x) => (o.some((y) => close(x, y)) ? o : o.concat([x])), []);
+    const u = uniq(v), w = uniq(set);
+    return u.length === w.length && w.every((x) => u.some((y) => close(y, x)));
+  }
+
   // ---------- Graficador SVG ----------
   const NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, parent) {
@@ -319,5 +339,5 @@
     return String(r).replace('-', '−');
   }
 
-  G.CalcMath = { parse, compile, sameExpr, readNumber, matchNumber, plot, fmt, normalize };
+  G.CalcMath = { parse, compile, sameExpr, readNumber, matchNumber, readList, matchSet, plot, fmt, normalize };
 })(typeof window !== 'undefined' ? window : globalThis);

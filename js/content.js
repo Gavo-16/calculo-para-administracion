@@ -6,141 +6,282 @@
   const UNITS = [
     // =====================================================================
     {
-      id: 'u1', n: 1, title: 'Límites y continuidad', color: 'var(--c1)',
+      id: 'u1', n: 1, ver: 'b', title: 'Límites y continuidad', color: 'var(--c1)',
       blurb: 'Hacia dónde se acerca una función, cómo calcularlo sin tablas y cuándo una gráfica no tiene saltos.',
       evals: 'Tarea parte 1 (dom 20 dic) · Parcial 1 (lun 21 dic)',
+      parts: { I: 'Parte I · Límites de una función en un punto', II: 'Parte II · Límites infinitos y límites al infinito', III: 'Parte III · Continuidad de una función' },
+      notes: 'Organizada como los apuntes de clase: Parte I (límites en un punto), Parte II (límites infinitos y al infinito) y Parte III (continuidad).',
       theory: [
-        { t: 'La idea de límite', h: R`
-<p>El límite \(\lim_{x\to a} f(x)=L\) dice hacia qué valor se acercan las salidas \(f(x)\) cuando las entradas \(x\) se acercan a \(a\). <b>No importa lo que pase exactamente en \(x=a\)</b>: la función puede no estar definida ahí, o valer otra cosa.</p>
-<p>Se puede <b>estimar</b> con una tabla de valores: se toman valores de \(x\) cada vez más cerca de \(a\) por la izquierda (1.9, 1.99, 1.999…) y por la derecha (2.1, 2.01, 2.001…) y se observa a qué número se acercan los \(f(x)\).</p>
-<div class="key"><b>Límites laterales.</b> \(\lim_{x\to a^-} f(x)\) se acerca por la izquierda (valores menores que \(a\)) y \(\lim_{x\to a^+} f(x)\) por la derecha. El límite <b>bilateral</b> existe solo si los dos laterales existen y son iguales:
+        // ---------------- Parte I
+        { part: 'I', t: 'La idea de límite', h: R`
+<p>El límite \(\lim_{x\to a} f(x)=L\) dice hacia qué valor se acercan las salidas \(f(x)\) cuando las entradas \(x\) se acercan a \(a\) <b>por ambos lados</b>. Describe el comportamiento <b>cerca</b> del punto, no necesariamente el valor en el punto: la función puede no estar definida en \(a\), o valer otra cosa.</p>
+<p>Se puede <b>estimar</b> con una tabla de valores (por ejemplo 1.9, 1.99, 1.999 por la izquierda de 2 y 2.1, 2.01, 2.001 por la derecha) o leyendo un gráfico. Una tabla aproxima el resultado, pero no es una demostración algebraica.</p>
+<div class="key"><b>Límites laterales.</b> \(\lim_{x\to a^-} f(x)\) se acerca por la izquierda y \(\lim_{x\to a^+} f(x)\) por la derecha. El límite <b>bilateral</b> existe solo si los dos laterales existen y coinciden:
 \[\lim_{x\to a} f(x)=L \iff \lim_{x\to a^-} f(x)=\lim_{x\to a^+} f(x)=L\]</div>
-<p>En funciones <b>a trozos</b>, para cada lateral se usa la fórmula del trozo que corresponde a ese lado del punto.</p>` },
-        { t: 'Teoremas sobre límites', h: R`
-<p>Si \(\lim_{x\to a} f(x)\) y \(\lim_{x\to a} g(x)\) existen, entonces:</p>
+<p>En funciones <b>a trozos</b>, para cada lateral se usa la fórmula del trozo que corresponde a ese lado. En un gráfico, el círculo vacío es un punto excluido y el círculo lleno es el valor de la función.</p>
+<div class="tip"><b>Tres preguntas que no se deben confundir:</b> ¿está definida \(f(a)\)? (valor en el punto) · ¿hacia dónde se acerca \(f(x)\) por cada lado? (laterales) · ¿coinciden los laterales? (existencia del límite). La tercera no se responde evaluando \(f(a)\).</div>` },
+        { part: 'I', t: 'Teoremas y sustitución directa', h: R`
+<p>Si \(\lim_{x\to a} f(x)=L\) y \(\lim_{x\to a} g(x)=M\) son finitos:</p>
 <div class="scroll"><table><thead><tr><th>Propiedad</th><th>En símbolos</th></tr></thead><tbody>
-<tr><td>Constante</td><td>\(\lim_{x\to a} c = c\)</td></tr>
-<tr><td>Suma y resta</td><td>\(\lim (f\pm g)=\lim f \pm \lim g\)</td></tr>
-<tr><td>Producto</td><td>\(\lim (f\cdot g)=\lim f \cdot \lim g\)</td></tr>
-<tr><td>Cociente</td><td>\(\lim \frac{f}{g}=\frac{\lim f}{\lim g}\), si \(\lim g\neq 0\)</td></tr>
-<tr><td>Potencia y raíz</td><td>\(\lim f^n=(\lim f)^n\), \(\ \lim\sqrt[n]{f}=\sqrt[n]{\lim f}\)</td></tr>
+<tr><td>Suma y resta</td><td>\(\lim (f\pm g)=L\pm M\)</td></tr>
+<tr><td>Constante por función</td><td>\(\lim c\,f=c\,L\)</td></tr>
+<tr><td>Producto</td><td>\(\lim (f\cdot g)=L\cdot M\)</td></tr>
+<tr><td>Cociente</td><td>\(\lim \frac{f}{g}=\frac{L}{M}\), si \(M\neq 0\)</td></tr>
 </tbody></table></div>
-<div class="tip">Consecuencia práctica: polinomios, raíces, exponenciales y logaritmos se pueden <b>evaluar directamente</b> en puntos de su dominio. Por eso el primer paso de todo límite es <b>sustituir</b>.</div>` },
-        { t: 'Cálculo de límites: la forma 0/0', h: R`
-<p>Al sustituir \(x=a\) pueden pasar tres cosas:</p>
+<p>Potencias, raíces, exponenciales, logaritmos y sus composiciones también se evalúan sustituyendo, siempre que el punto esté en su dominio.</p>
+<div class="key"><b>Primer intento: sustituir \(x=a\).</b>
+<ol><li>Si la expresión está definida, ese valor es el límite.</li><li>Si aparece \(\frac00\), hay que transformar la expresión (factorizar o racionalizar).</li><li>Si el denominador tiende a 0 y el numerador a un número distinto de 0, el comportamiento es infinito (Parte II).</li></ol></div>` },
+        { part: 'I', t: 'La forma 0/0: factorizar', h: R`
+<p>\(\frac00\) es una <b>forma indeterminada</b>: no significa que el límite sea 0 ni que no exista. Significa que la sustitución no decide y hay que simplificar.</p>
+<div class="key"><b>Clave:</b> si un polinomio vale 0 en \(x=a\), entonces \((x-a)\) es uno de sus factores. Se factoriza arriba y abajo, se cancela \((x-a)\) y se vuelve a sustituir.</div>
+<p>En el curso se usan <b>solo tres técnicas</b> de factorización (y combinaciones de ellas):</p>
 <ol class="steps">
-<li><b>Sale un número</b> → ese es el límite.</li>
-<li><b>Sale \(\frac{k}{0}\) con \(k\neq 0\)</b> → el límite es \(+\infty\) o \(-\infty\) (o no existe); se analizan signos (siguiente sección).</li>
-<li><b>Sale \(\frac{0}{0}\)</b> → es una <b>forma indeterminada</b>: hay que transformar la expresión.</li>
+<li><b>Factor común:</b> \(3x^2-6x=3x(x-2)\).</li>
+<li><b>Diferencia de cuadrados:</b> \(a^2-b^2=(a-b)(a+b)\), como \(x^2-16=(x-4)(x+4)\).</li>
+<li><b>Inspección:</b> para \(x^2+bx+c\) se buscan \(m\) y \(n\) con \(m+n=b\) y \(mn=c\): \(x^2+bx+c=(x+m)(x+n)\). Por ejemplo, \(x^2-5x+6=(x-2)(x-3)\).</li>
 </ol>
-<div class="key"><b>Clave del 0/0:</b> si un polinomio vale 0 en \(x=a\), entonces \((x-a)\) es factor. Se factoriza arriba y abajo, se cancela \((x-a)\) y se vuelve a sustituir.</div>
-<p>Herramientas de factorización: factor común, diferencia de cuadrados \(a^2-b^2=(a-b)(a+b)\), trinomios \(x^2+bx+c\), suma/diferencia de cubos \(a^3\pm b^3=(a\pm b)(a^2\mp ab+b^2)\) y <b>división sintética</b> para polinomios de grado 3 o más.</p>
-<p>Si hay raíces cuadradas, se <b>racionaliza</b>: se multiplica arriba y abajo por el conjugado, usando \((\sqrt{A}-B)(\sqrt{A}+B)=A-B^2\).</p>` },
-        { t: 'Límites infinitos y al infinito', h: R`
-<p><b>Límite infinito</b> (\(\frac{k}{0}\), \(k\neq0\)): el resultado es \(\pm\infty\). Para el signo se estudia cada lado: \(0^+\) es un número muy pequeño positivo y \(0^-\) uno negativo. Por ejemplo, \(\frac{3}{0^-}=-\infty\) y \(\frac{-2}{0^-}=+\infty\). Si los laterales tienen signos distintos, el límite bilateral no existe.</p>
-<div class="key"><b>Reglas con infinito</b> (\(k\) número real):
-\[\frac{k}{\pm\infty}=0\qquad \infty^n=\begin{cases}\infty & n\gt 0\\ 0 & n\lt 0\end{cases}\qquad b^{\infty}=\begin{cases}\infty & b\gt 1\\ 0 & 0\lt b\lt 1\end{cases}\]
-\[\log_b(\infty)=\begin{cases}\infty & b\gt 1\\ -\infty & 0\lt b\lt 1\end{cases}\qquad \log_b(0^+)=\begin{cases}-\infty & b\gt 1\\ \infty & 0\lt b\lt 1\end{cases}\]</div>
-<p><b>Cociente de polinomios cuando \(x\to\pm\infty\)</b>: solo importan los términos de mayor grado.</p>
+<p>Se pueden combinar: \(x^3-5x^2+6x=x(x^2-5x+6)=x(x-2)(x-3)\) (factor común y luego inspección).</p>
+<div class="tip"><b>Solo se cancelan factores</b> (cosas que multiplican), nunca términos de una suma. La cancelación vale para \(x\neq a\), que es justamente lo que importa en un límite.</div>` },
+        { part: 'I', t: 'Racionalizar con el conjugado', h: R`
+<p>Si la indeterminación la causa una raíz, se multiplica <b>numerador y denominador</b> por el conjugado, usando
+\[(A-B)(A+B)=A^2-B^2\qquad\text{y}\qquad(\sqrt u-\sqrt v)(\sqrt u+\sqrt v)=u-v\]</p>
+<p>La raíz puede estar arriba (racionalizar el numerador) o abajo (racionalizar el denominador): el procedimiento es el mismo. Después de multiplicar aparece el factor \((x-a)\), se cancela y se sustituye.</p>` },
+        { part: 'I', t: 'Estrategia y errores frecuentes', h: R`
+<ol class="steps">
+<li><b>Sustituir</b> \(x=a\). Si está definido, terminó.</li>
+<li>Si da \(\frac00\): <b>factorizar</b> (las tres técnicas) o <b>racionalizar</b>.</li>
+<li><b>Simplificar</b> y volver a sustituir.</li>
+<li>Si da \(\frac{k}{0}\) con \(k\neq0\): revisar signos (Parte II).</li>
+</ol>
+<div class="tip">Antes de operar, escriba por qué no se puede sustituir directamente y qué identidad va a usar.</div>
+<p><b>Errores frecuentes:</b></p>
+<ul>
+<li>Decir que \(\frac00=0\).</li>
+<li>Concluir que el límite no existe solo porque \(f(a)\) no está definida: puede haber un “hueco” con límite finito.</li>
+<li>Cancelar términos de una suma en lugar de factores.</li>
+<li>Olvidar revisar los dos límites laterales.</li>
+<li>Racionalizar multiplicando solo el numerador o solo el denominador.</li>
+</ul>` },
+        // ---------------- Parte II
+        { part: 'II', t: 'Asíntotas: lectura gráfica', h: R`
+<div class="scroll"><table><thead><tr><th>Expresión</th><th>Qué describe</th><th>En el gráfico</th></tr></thead><tbody>
+<tr><td>\(\lim_{x\to a^\pm} f(x)=\pm\infty\)</td><td>\(x\) se acerca a un número finito y \(f\) crece o decrece sin cota</td><td>asíntota vertical \(x=a\)</td></tr>
+<tr><td>\(\lim_{x\to\pm\infty} f(x)=L\)</td><td>\(x\) crece o decrece sin cota y \(f\) se acerca a \(L\)</td><td>asíntota horizontal \(y=L\)</td></tr>
+</tbody></table></div>
+<p>El símbolo \(\infty\) no es un número: describe un comportamiento. Una función puede cortar su asíntota horizontal en algún punto; la asíntota solo habla de lo que pasa en los extremos.</p>` },
+        { part: 'II', t: 'Constante entre infinito y constante entre cero', h: R`
+<div class="key"><b>Constante entre infinito.</b> Si el numerador tiende a un número \(c\) y el denominador crece en valor absoluto sin cota, el cociente tiende a 0: \(\dfrac{c}{\pm\infty}=0\).</div>
+<p><b>Constante no nula entre cero.</b> \(\frac{c}{0}\) con \(c\neq0\) <b>no</b> es indeterminada: el resultado es \(+\infty\) o \(-\infty\), y el signo depende de cómo se acerca el denominador a 0.</p>
+<div class="scroll"><table class="num"><thead><tr><th></th><td>denominador \(\to 0^+\)</td><td>denominador \(\to 0^-\)</td></tr></thead><tbody>
+<tr><th>\(c\gt0\)</th><td>\(+\infty\)</td><td>\(-\infty\)</td></tr>
+<tr><th>\(c\lt0\)</th><td>\(-\infty\)</td><td>\(+\infty\)</td></tr></tbody></table></div>
+<ol class="steps">
+<li>Compruebe que el numerador tiende a una constante distinta de 0.</li>
+<li>Vea si el denominador tiende a \(0^+\) o a \(0^-\) en el lado estudiado (pruebe un valor como 2.999 o 3.001).</li>
+<li>Combine los signos.</li>
+<li>Para el límite bilateral, analice ambos lados: si dan distinto, no existe.</li>
+</ol>
+<div class="tip">Un denominador al cuadrado, como \((x-1)^2\), es siempre positivo: tiende a \(0^+\) por los dos lados. Si el denominador tiene varios factores, el signo lo decide el factor que se anula.</div>` },
+        { part: 'II', t: 'Cocientes de polinomios (∞/∞)', h: R`
+<p>Cuando \(x\to\pm\infty\), un polinomio se comporta como su <b>término dominante</b> (el de mayor grado). Por eso
+\[\lim_{x\to\pm\infty}\frac{a_nx^n+\cdots}{b_mx^m+\cdots}=\lim_{x\to\pm\infty}\frac{a_nx^n}{b_mx^m}=\lim_{x\to\pm\infty}\frac{a_n}{b_m}\,x^{n-m}\]
+(equivale a dividir arriba y abajo entre la mayor potencia de \(x\)).</p>
 <div class="scroll"><table><thead><tr><th>Grados</th><th>Resultado</th><th>Ejemplo</th></tr></thead><tbody>
 <tr><td>arriba &lt; abajo</td><td>0</td><td>\(\lim_{x\to\infty}\frac{3x+1}{x^2-5}=\lim\frac{3x}{x^2}=0\)</td></tr>
 <tr><td>arriba = abajo</td><td>cociente de coeficientes principales</td><td>\(\lim_{x\to\infty}\frac{6x^2-x}{2x^2+7}=\frac{6}{2}=3\)</td></tr>
-<tr><td>arriba &gt; abajo</td><td>\(\pm\infty\) (ver signos)</td><td>\(\lim_{x\to-\infty}\frac{x^3}{5x+1}=\lim\frac{x^2}{5}=\infty\)</td></tr>
+<tr><td>arriba &gt; abajo</td><td>\(\pm\infty\): signo del término \(\frac{a_n}{b_m}x^{n-m}\)</td><td>\(\lim_{x\to-\infty}\frac{x^3}{5x+1}=\lim\frac{x^2}{5}=\infty\)</td></tr>
 </tbody></table></div>
-<p><b>Con raíces</b> se saca factor común la mayor potencia dentro de la raíz, recordando que \(\sqrt{x^2}=|x|\): si \(x\to-\infty\), entonces \(\sqrt{x^2}=-x\).</p>
-<p><b>Con exponenciales</b>: \(2^{-x}=\left(\frac12\right)^x\to 0\) cuando \(x\to\infty\). Si hay un término como \(3^x\) que crece, se divide todo entre él.</p>
-<p><b>Con logaritmos</b>: primero se calcula el límite de lo que está dentro y luego se aplica el logaritmo.</p>` },
-        { t: 'Continuidad', h: R`
-<div class="key"><b>Definición.</b> \(f\) es continua en \(x=a\) si se cumplen las tres condiciones:
-<ol><li>\(f(a)\) está definida;</li><li>\(\lim_{x\to a} f(x)\) existe (laterales iguales);</li><li>\(\lim_{x\to a} f(x)=f(a)\).</li></ol></div>
-<p>Polinomios, exponenciales, raíces y logaritmos son continuos en todo su dominio; sumas, restas y productos de funciones continuas también. Un <b>cociente</b> es continuo excepto donde el denominador vale 0.</p>
+<p>Escriba siempre si es \(x\to+\infty\) o \(x\to-\infty\): con potencias impares el signo cambia.</p>` },
+        { part: 'II', t: 'Cocientes con radicales', h: R`
+<p>Se usa el mismo método de términos dominantes: dentro de cada raíz se conserva el término de mayor grado y luego se simplifica la raíz.</p>
+<div class="key">\[\sqrt[n]{x^n}=\begin{cases}|x| & n\text{ par}\\ x & n\text{ impar}\end{cases}\qquad\text{así}\quad \sqrt{x^2}=|x|,\quad \sqrt[3]{x^3}=x,\quad \sqrt[5]{x^5}=x\]
+Si \(x\to+\infty\), \(|x|=x\); si \(x\to-\infty\), \(|x|=-x\).</div>
+<p>Ejemplos: \(\displaystyle\lim_{x\to-\infty}\frac{\sqrt{4x^2+x}}{x}=\lim\frac{2|x|}{x}=\lim\frac{-2x}{x}=-2\), pero \(\displaystyle\lim_{x\to-\infty}\frac{\sqrt[3]{8x^3+x}}{x}=\lim\frac{2x}{x}=2\).</p>
+<div class="tip">Lo que decide si hay valor absoluto es si el <b>índice</b> de la raíz es par o impar. El extremo (\(+\infty\) o \(-\infty\)) solo decide cuánto vale \(|x|\).</div>` },
+        { part: 'II', t: 'Exponenciales y logaritmos', h: R`
+<div class="scroll"><table class="num"><thead><tr><th>\(a^x\)</th><td>\(x\to+\infty\)</td><td>\(x\to-\infty\)</td></tr></thead><tbody>
+<tr><th>\(a\gt1\)</th><td>\(+\infty\)</td><td>\(0^+\)</td></tr>
+<tr><th>\(0\lt a\lt1\)</th><td>\(0^+\)</td><td>\(+\infty\)</td></tr></tbody></table></div>
+<p>Además, \(a^{-x}=\left(\frac1a\right)^x\): por ejemplo, \(4^{-t}=(0.25)^t\to0\) cuando \(t\to+\infty\). Primero se decide a qué tiende cada término exponencial y luego se analiza la suma o el cociente.</p>
+<div class="scroll"><table class="num"><thead><tr><th>\(\log_a x\)</th><td>\(x\to0^+\)</td><td>\(x\to+\infty\)</td></tr></thead><tbody>
+<tr><th>\(a\gt1\) (incluye \(\ln\))</th><td>\(-\infty\)</td><td>\(+\infty\)</td></tr>
+<tr><th>\(0\lt a\lt1\)</th><td>\(+\infty\)</td><td>\(-\infty\)</td></tr></tbody></table></div>
+<div class="key"><b>Para \(\ln(h(x))\):</b> verifique que el argumento sea positivo, calcule \(\lim h(x)\) y luego:
+si \(h\to L\gt0\), el límite es \(\ln L\); si \(h\to0^+\), es \(-\infty\); si \(h\to+\infty\), es \(+\infty\). Con base entre 0 y 1 los infinitos se invierten.</div>
+<div class="tip">No escriba \(\ln(0)\) como resultado: el logaritmo no está definido en 0. Se escribe \(\ln(h)\to-\infty\) porque \(h\to0^+\).</div>` },
+        // ---------------- Parte III
+        { part: 'III', t: 'Continuidad en un punto', h: R`
+<div class="key"><b>Criterio.</b> \(f\) es continua en \(x=c\) si está definida en \(c\) y \(\lim_{x\to c}f(x)=f(c)\). Es decir, deben coincidir los tres valores:
+\[\lim_{x\to c^-}f(x)=\lim_{x\to c^+}f(x)=f(c)\]
+Si cualquiera falla, \(f\) no es continua en \(c\).</div>
+<p>Que la función esté definida en \(c\) no basta, y que exista el límite tampoco: el límite tiene que coincidir con \(f(c)\). Los polinomios son continuos en todo \(\mathbb R\); los cocientes de polinomios, donde el denominador no es 0; raíces, exponenciales y logaritmos, en su dominio.</p>
 <div class="scroll"><table><thead><tr><th>Tipo de discontinuidad</th><th>Qué pasa</th></tr></thead><tbody>
-<tr><td>Evitable (un “hueco”)</td><td>El límite existe, pero \(f(a)\) no existe o es distinto</td></tr>
-<tr><td>De salto</td><td>Los límites laterales existen pero son distintos</td></tr>
-<tr><td>Infinita (asíntota)</td><td>Algún límite lateral es \(\pm\infty\)</td></tr>
-</tbody></table></div>
-<p><b>Funciones a trozos:</b> los puntos sospechosos son los de cada trozo (denominadores en cero) y <b>los puntos donde se unen los trozos</b>. Para que sea continua en la unión, el límite por la izquierda, el límite por la derecha y el valor de la función deben coincidir. Si hay un parámetro (\(a\), \(k\)…), se igualan y se despeja.</p>` }
+<tr><td><b>Removible</b> (un “hueco”)</td><td>El límite existe (finito), pero \(f(c)\) no existe o es distinto</td></tr>
+<tr><td><b>De salto</b></td><td>Los límites laterales existen pero son distintos</td></tr>
+<tr><td><b>Infinita</b> (asíntota vertical)</td><td>Algún límite lateral es \(\pm\infty\)</td></tr>
+</tbody></table></div>` },
+        { part: 'III', t: 'Discontinuidades de funciones racionales', h: R`
+<ol class="steps">
+<li>Halle los ceros del <b>denominador original</b>. Fuera de ellos, el cociente es continuo.</li>
+<li>En cada cero, simplifique (si hay factor común) solo para <b>calcular el límite</b>.</li>
+<li>Si el límite es finito, la discontinuidad es <b>removible</b>; si es infinito, es <b>infinita</b>.</li>
+</ol>
+<div class="tip">Cancelar un factor no “arregla” el punto: el valor excluido sigue fuera del dominio. Por ejemplo, \(\frac{x^2-4x}{x^2-4x}=1\) para \(x\neq0,4\), pero la función tiene discontinuidades removibles en 0 y en 4.</div>` },
+        { part: 'III', t: 'Funciones definidas por partes', h: R`
+<p>Si cada trozo es continuo en su intervalo, los únicos candidatos a discontinuidad son los <b>puntos de unión</b>. Pero si algún trozo tiene un punto excluido dentro de su propio intervalo (un denominador que se anula), ese punto también hay que revisarlo.</p>
+<div class="key"><b>En un punto de unión \(c\):</b>
+<ol><li>Calcule \(f(c)\) con el trozo que tiene el “=” (\(\le\) o \(\ge\)).</li><li>Calcule \(\lim_{x\to c^-}f\) con el trozo de la izquierda.</li><li>Calcule \(\lim_{x\to c^+}f\) con el trozo de la derecha.</li><li>Si los tres coinciden, es continua en \(c\); si los laterales difieren, hay un salto.</li></ol></div>` },
+        { part: 'III', t: 'Parámetros para garantizar continuidad', h: R`
+<ol class="steps">
+<li>Identifique el punto de unión \(c\). Puede ser <b>fijo</b> (\(x=2\)) o <b>variable</b> (\(x=a\)).</li>
+<li>Escriba el valor de cada trozo en ese punto (límites laterales y valor de la función).</li>
+<li>Iguálelos: queda una ecuación con la única incógnita \(a\).</li>
+<li>Resuélvala. Si es <b>cuadrática</b>, busque <b>todas</b> las soluciones reales.</li>
+<li>Compruebe cada valor en la condición de continuidad.</li>
+</ol>
+<p><b>Punto fijo:</b> si el cambio de trozo es en \(x=2\), se evalúan ambos trozos en 2. <b>Punto variable:</b> si el cambio es en \(x=a\), se evalúan ambos trozos en \(a\), y casi siempre resulta una ecuación cuadrática.</p>
+<div class="key">Para \(Aa^2+Ba+C=0\), el discriminante \(\Delta=B^2-4AC\) dice cuántas soluciones hay: \(\Delta\gt0\), dos; \(\Delta=0\), una (raíz doble); \(\Delta\lt0\), ninguna. Las soluciones son \(a=\dfrac{-B\pm\sqrt\Delta}{2A}\), o se factoriza por inspección.</div>` }
       ],
       examples: [
-        { t: 'Estimar un límite con tabla', q: R`Estime \(\displaystyle\lim_{x\to 2}\frac{x^2+x-6}{x-2}\).`, s: [
+        // Parte I
+        { part: 'I', t: 'Estimar un límite con tabla', q: R`Estime \(\displaystyle\lim_{x\to 2}\frac{x^2+x-6}{x-2}\).`, s: [
           R`La función no está definida en \(x=2\) (da \(\frac{0}{0}\)), pero sí cerca. Evaluamos a ambos lados:`,
           R`<div class="scroll"><table class="num"><thead><tr><th>\(x\)</th><td>1.9</td><td>1.99</td><td>1.999</td><td>2</td><td>2.001</td><td>2.01</td><td>2.1</td></tr></thead><tbody><tr><th>\(f(x)\)</th><td>4.9</td><td>4.99</td><td>4.999</td><td>∄</td><td>5.001</td><td>5.01</td><td>5.1</td></tr></tbody></table></div>`,
-          R`Por ambos lados \(f(x)\) se acerca a 5. Se confirma factorizando: \(\frac{(x+3)(x-2)}{x-2}=x+3\to 5\).`],
+          R`Por ambos lados \(f(x)\) se acerca a 5. Se confirma factorizando por inspección: \(\frac{(x+3)(x-2)}{x-2}=x+3\to 5\).`],
           r: R`\(\displaystyle\lim_{x\to 2}\frac{x^2+x-6}{x-2}=5\)` },
-        { t: 'Límites laterales en una función a trozos', q: R`Sea \(f(x)=\begin{cases}x^2+1 & x\lt 1\\ 3 & x=1\\ 3x-1 & x\gt 1\end{cases}\). Calcule \(\lim_{x\to1^-}f\), \(\lim_{x\to1^+}f\), \(\lim_{x\to1}f\) y decida si \(f\) es continua en 1.`, s: [
+        { part: 'I', t: 'Límites laterales en una función a trozos', q: R`Sea \(f(x)=\begin{cases}x^2+1 & x\lt 1\\ 3 & x=1\\ 3x-1 & x\gt 1\end{cases}\). Calcule \(\lim_{x\to1^-}f\), \(\lim_{x\to1^+}f\), \(\lim_{x\to1}f\) y compare con \(f(1)\).`, s: [
           R`Por la izquierda (\(x\lt 1\)) se usa \(x^2+1\): \(\lim_{x\to1^-}f(x)=1^2+1=2\).`,
           R`Por la derecha (\(x\gt1\)) se usa \(3x-1\): \(\lim_{x\to1^+}f(x)=3(1)-1=2\).`,
           R`Los laterales coinciden, así que \(\lim_{x\to1}f(x)=2\).`,
-          R`Pero \(f(1)=3\neq 2\): falla la tercera condición. Es una <b>discontinuidad evitable</b>.`],
-          r: R`Límite \(=2\); \(f\) no es continua en \(x=1\) (evitable).` },
-        { t: 'Forma 0/0: factorizar', q: R`Calcule \(\displaystyle\lim_{x\to -3}\frac{x^2-9}{x^2+5x+6}\).`, s: [
+          R`Pero \(f(1)=3\neq 2\): el límite existe y es distinto del valor de la función (discontinuidad <b>removible</b>, Parte III).`],
+          r: R`Límite \(=2\), \(f(1)=3\)` },
+        { part: 'I', t: 'Sustitución directa con raíz y logaritmo', q: R`Calcule \(\displaystyle\lim_{x\to 2}\left(\sqrt{5x+6}+\ln(x-1)\right)\).`, s: [
+          R`Cerca de \(x=2\), \(5x+6\gt0\) y \(x-1\gt0\): ambas expresiones están definidas y son continuas, así que se puede sustituir.`,
+          R`\(\sqrt{5(2)+6}+\ln(2-1)=\sqrt{16}+\ln 1=4+0\).`],
+          r: R`\(4\)` },
+        { part: 'I', t: 'Forma 0/0: diferencia de cuadrados e inspección', q: R`Calcule \(\displaystyle\lim_{x\to -3}\frac{x^2-9}{x^2+5x+6}\).`, s: [
           R`Sustituir: \(\frac{9-9}{9-15+6}=\frac00\). Indeterminado, así que \((x+3)\) es factor arriba y abajo.`,
-          R`\(\displaystyle\frac{x^2-9}{x^2+5x+6}=\frac{(x-3)(x+3)}{(x+2)(x+3)}=\frac{x-3}{x+2}\)`,
+          R`Arriba, diferencia de cuadrados; abajo, inspección (\(2+3=5\), \(2\cdot3=6\)): \(\displaystyle\frac{(x-3)(x+3)}{(x+2)(x+3)}=\frac{x-3}{x+2}\)`,
           R`Sustituir de nuevo: \(\frac{-3-3}{-3+2}=\frac{-6}{-1}=6\).`],
           r: R`\(6\)` },
-        { t: 'Forma 0/0 con división sintética', q: R`Calcule \(\displaystyle\lim_{x\to 1}\frac{x^3-3x+2}{x^2-1}\).`, s: [
-          R`Sustituir: \(\frac{1-3+2}{1-1}=\frac00\). Dividimos \(x^3+0x^2-3x+2\) entre \((x-1)\) con división sintética:`,
-          R`<div class="scroll"><table class="num"><tbody><tr><th>1</th><td>1</td><td>0</td><td>−3</td><td>2</td></tr><tr><th></th><td></td><td>1</td><td>1</td><td>−2</td></tr><tr><th></th><td>1</td><td>1</td><td>−2</td><td>0</td></tr></tbody></table></div> Entonces \(x^3-3x+2=(x-1)(x^2+x-2)=(x-1)(x-1)(x+2)\).`,
-          R`\(\displaystyle\frac{(x-1)^2(x+2)}{(x-1)(x+1)}=\frac{(x-1)(x+2)}{x+1}\to\frac{0\cdot 3}{2}=0\)`],
-          r: R`\(0\)` },
-        { t: 'Forma 0/0: racionalizar', q: R`Calcule \(\displaystyle\lim_{x\to 5}\frac{\sqrt{x+4}-3}{x-5}\).`, s: [
-          R`Sustituir: \(\frac{\sqrt9-3}{0}=\frac00\). Multiplicamos por el conjugado \(\sqrt{x+4}+3\):`,
-          R`\(\displaystyle\frac{(\sqrt{x+4}-3)(\sqrt{x+4}+3)}{(x-5)(\sqrt{x+4}+3)}=\frac{x+4-9}{(x-5)(\sqrt{x+4}+3)}=\frac{1}{\sqrt{x+4}+3}\)`,
-          R`Sustituir: \(\frac{1}{\sqrt9+3}=\frac16\).`],
-          r: R`\(\frac16\)` },
-        { t: 'Límite infinito: análisis de signos', q: R`Calcule \(\displaystyle\lim_{x\to 3}\frac{2x+1}{x-3}\).`, s: [
-          R`Sustituir: \(\frac{7}{0}\). Es infinito; falta el signo de cada lado.`,
-          R`Si \(x\to3^-\) (por ejemplo 2.999), \(x-3\) es \(0^-\): \(\frac{7}{0^-}=-\infty\).`,
-          R`Si \(x\to3^+\) (por ejemplo 3.001), \(x-3\) es \(0^+\): \(\frac{7}{0^+}=+\infty\).`,
-          R`Los laterales son distintos: el límite bilateral <b>no existe</b>. Hay una asíntota vertical en \(x=3\).`],
+        { part: 'I', t: 'Forma 0/0: factor común e inspección', q: R`Calcule \(\displaystyle\lim_{x\to 3}\frac{x^3-x^2-6x}{x^2-3x}\).`, s: [
+          R`Sustituir: \(\frac{27-9-18}{9-9}=\frac00\).`,
+          R`Factor común \(x\) arriba y abajo: \(\displaystyle\frac{x(x^2-x-6)}{x(x-3)}\).`,
+          R`Inspección en \(x^2-x-6\): buscamos \(m+n=-1\), \(mn=-6\) → \(-3\) y \(2\). Entonces \(\displaystyle\frac{x(x-3)(x+2)}{x(x-3)}=x+2\) (para \(x\neq0,3\)).`,
+          R`\(\lim_{x\to3}(x+2)=5\).`],
+          r: R`\(5\)` },
+        { part: 'I', t: 'Racionalizar el numerador', q: R`Calcule \(\displaystyle\lim_{x\to 4}\frac{\sqrt{2x+1}-3}{x-4}\).`, s: [
+          R`Sustituir: \(\frac{\sqrt9-3}{0}=\frac00\). Multiplicamos arriba y abajo por el conjugado \(\sqrt{2x+1}+3\):`,
+          R`\(\displaystyle\frac{(2x+1)-9}{(x-4)(\sqrt{2x+1}+3)}=\frac{2(x-4)}{(x-4)(\sqrt{2x+1}+3)}=\frac{2}{\sqrt{2x+1}+3}\)`,
+          R`Sustituir: \(\frac{2}{3+3}=\frac13\).`],
+          r: R`\(\frac13\)` },
+        { part: 'I', t: 'Racionalizar el denominador', q: R`Calcule \(\displaystyle\lim_{x\to 3}\frac{x-3}{\sqrt{x+1}-2}\).`, s: [
+          R`Sustituir: \(\frac{0}{\sqrt4-2}=\frac00\). La raíz está abajo: multiplicamos por \(\sqrt{x+1}+2\).`,
+          R`\(\displaystyle\frac{(x-3)(\sqrt{x+1}+2)}{(x+1)-4}=\frac{(x-3)(\sqrt{x+1}+2)}{x-3}=\sqrt{x+1}+2\)`,
+          R`Sustituir: \(\sqrt4+2=4\).`],
+          r: R`\(4\)` },
+        // Parte II
+        { part: 'II', t: 'Constante entre cero: análisis de signos', q: R`Calcule los límites laterales de \(\dfrac{2x+1}{x-3}\) cuando \(x\to3\).`, s: [
+          R`Sustituir: \(\frac{7}{0}\). No es indeterminado: es infinito; falta el signo de cada lado.`,
+          R`Si \(x\to3^-\) (por ejemplo 2.999), \(x-3\to0^-\): \(\frac{7}{0^-}=-\infty\).`,
+          R`Si \(x\to3^+\) (por ejemplo 3.001), \(x-3\to0^+\): \(\frac{7}{0^+}=+\infty\).`,
+          R`Los laterales son distintos: el límite bilateral <b>no existe</b>. La recta \(x=3\) es asíntota vertical.`],
           r: R`\(-\infty\) por la izquierda, \(+\infty\) por la derecha; el límite no existe.` },
-        { t: 'Al infinito: polinomios', q: R`Calcule \(\displaystyle\lim_{x\to\infty}\frac{4x^3-2x+1}{2x^3+5x^2}\) y \(\displaystyle\lim_{x\to-\infty}\frac{3x^4+x}{1-2x^2}\).`, s: [
-          R`Primero, mismos grados: \(\displaystyle\lim_{x\to\infty}\frac{4x^3}{2x^3}=\frac42=2\).`,
-          R`Segundo: \(\displaystyle\lim_{x\to-\infty}\frac{3x^4}{-2x^2}=\lim_{x\to-\infty}-\frac32x^2=-\frac32(\infty)=-\infty\) (porque \(x^2\to+\infty\)).`],
+        { part: 'II', t: 'Denominador al cuadrado', q: R`Calcule \(\displaystyle\lim_{x\to 1}\frac{-3}{(x-1)^2}\).`, s: [
+          R`El numerador es \(-3\lt0\). El denominador \((x-1)^2\) es positivo para todo \(x\neq1\): tiende a \(0^+\) por <b>ambos</b> lados.`,
+          R`\(\frac{-3}{0^+}=-\infty\) por la izquierda y por la derecha.`],
+          r: R`\(-\infty\) (por ambos lados; asíntota vertical \(x=1\))` },
+        { part: 'II', t: 'Al infinito: cocientes de polinomios', q: R`Calcule \(\displaystyle\lim_{x\to\infty}\frac{4x^3-2x+1}{2x^3+5x^2}\) y \(\displaystyle\lim_{x\to-\infty}\frac{3x^4+x}{1-2x^2}\).`, s: [
+          R`Primero, mismo grado: \(\displaystyle\lim_{x\to\infty}\frac{4x^3}{2x^3}=\frac42=2\).`,
+          R`Segundo, términos dominantes: \(\displaystyle\lim_{x\to-\infty}\frac{3x^4}{-2x^2}=\lim_{x\to-\infty}-\frac32x^2=-\infty\) (porque \(x^2\to+\infty\)).`],
           r: R`\(2\) y \(-\infty\)` },
-        { t: 'Al infinito con raíz', q: R`Calcule \(\displaystyle\lim_{x\to-\infty}\frac{\sqrt{9x^2+x}}{3x-2}\).`, s: [
-          R`Factor común \(x^2\) dentro de la raíz y \(x\) abajo: \(\displaystyle\frac{\sqrt{x^2(9+\frac1x)}}{x(3-\frac2x)}=\frac{|x|\sqrt{9+\frac1x}}{x(3-\frac2x)}\)`,
-          R`Como \(x\to-\infty\), \(|x|=-x\): \(\displaystyle\frac{-x\sqrt{9+\frac1x}}{x(3-\frac2x)}=\frac{-\sqrt{9+\frac1x}}{3-\frac2x}\)`,
-          R`Como \(\frac1x\to0\) y \(\frac2x\to0\): \(\frac{-\sqrt9}{3}=-1\).`],
+        { part: 'II', t: 'Raíz de índice par cuando x → −∞', q: R`Calcule \(\displaystyle\lim_{x\to-\infty}\frac{\sqrt{9x^2+x}}{3x-2}\).`, s: [
+          R`Términos dominantes: \(9x^2\) dentro de la raíz y \(3x\) abajo: \(\displaystyle\lim\frac{\sqrt{9x^2}}{3x}=\lim\frac{3|x|}{3x}\).`,
+          R`Índice par → valor absoluto. Como \(x\to-\infty\), \(|x|=-x\): \(\displaystyle\lim\frac{-3x}{3x}=-1\).`],
           r: R`\(-1\)` },
-        { t: 'Al infinito con exponenciales y logaritmos', q: R`Calcule \(\displaystyle\lim_{x\to\infty}\frac{6-0.4^x}{3+2\cdot5^{-x}}\) y \(\displaystyle\lim_{x\to\infty}\log_{0.5}\!\left(\frac{x^2+1}{x^3+2}\right)\).`, s: [
-          R`\(0.4^x\to0.4^{\infty}=0\) (base menor que 1) y \(5^{-x}=\frac{1}{5^x}\to\frac1\infty=0\). Entonces el primero vale \(\frac{6-0}{3+0}=2\).`,
-          R`Dentro del logaritmo: grado arriba menor que abajo, así que \(\frac{x^2+1}{x^3+2}\to0^+\).`,
-          R`Con base \(0.5\lt1\): \(\log_{0.5}(0^+)=+\infty\).`],
+        { part: 'II', t: 'Raíz de índice impar', q: R`Calcule \(\displaystyle\lim_{x\to-\infty}\frac{\sqrt[3]{27x^3-x}}{6x+5}\).`, s: [
+          R`Términos dominantes: \(27x^3\) dentro de la raíz y \(6x\) abajo: \(\displaystyle\lim\frac{\sqrt[3]{27x^3}}{6x}=\lim\frac{3x}{6x}\).`,
+          R`Índice impar: \(\sqrt[3]{x^3}=x\), sin valor absoluto, aunque \(x\) sea negativo.`,
+          R`\(\frac{3x}{6x}=\frac12\).`],
+          r: R`\(\frac12\)` },
+        { part: 'II', t: 'Exponenciales y logaritmos', q: R`Calcule \(\displaystyle\lim_{x\to\infty}\frac{6-0.4^x}{3+2\cdot5^{-x}}\) y \(\displaystyle\lim_{x\to\infty}\log_{0.5}\!\left(\frac{x^2+1}{x^3+2}\right)\).`, s: [
+          R`\(0.4^x\to0\) (base menor que 1) y \(5^{-x}=(0.2)^x\to0\). Entonces el primero vale \(\frac{6-0}{3+0}=2\).`,
+          R`Dentro del logaritmo (positivo para \(x\) grande): grado arriba menor que abajo, así que \(\frac{x^2+1}{x^3+2}\to0^+\).`,
+          R`Con base \(0.5\lt1\): cuando el argumento \(\to0^+\), \(\log_{0.5}\to+\infty\).`],
           r: R`\(2\) y \(+\infty\)` },
-        { t: 'Puntos de discontinuidad de un cociente', q: R`Encuentre y clasifique las discontinuidades de \(f(x)=\dfrac{x^2-4}{x^2-x-2}\).`, s: [
-          R`Denominador cero: \(x^2-x-2=(x-2)(x+1)=0\Rightarrow x=2\) o \(x=-1\). Ahí \(f\) no está definida, así que es discontinua.`,
-          R`Simplificando: \(f(x)=\frac{(x-2)(x+2)}{(x-2)(x+1)}=\frac{x+2}{x+1}\) para \(x\neq2\).`,
-          R`En \(x=2\): \(\lim f=\frac43\) existe → discontinuidad <b>evitable</b>.`,
-          R`En \(x=-1\): \(\frac{1}{0}\) → discontinuidad <b>infinita</b> (asíntota vertical).`],
-          r: R`Discontinua en \(x=2\) (evitable) y en \(x=-1\) (infinita).` },
-        { t: 'Parámetro para que sea continua', q: R`Halle \(a\) para que \(f(x)=\begin{cases}ax^2-1 & x\lt 2\\ 3x+a & x\ge 2\end{cases}\) sea continua en \(\mathbb{R}\).`, s: [
+        // Parte III
+        { part: 'III', t: 'Discontinuidades de un cociente', q: R`Encuentre y clasifique las discontinuidades de \(f(x)=\dfrac{x^2-4}{x^2-x-2}\).`, s: [
+          R`Denominador original: \(x^2-x-2=(x-2)(x+1)=0\Rightarrow x=2\) o \(x=-1\). Ahí \(f\) no está definida.`,
+          R`Simplificando para calcular límites: \(f(x)=\frac{(x-2)(x+2)}{(x-2)(x+1)}=\frac{x+2}{x+1}\) para \(x\neq2,-1\).`,
+          R`En \(x=2\): el límite es \(\frac43\), finito → <b>removible</b> (\(f(2)\) sigue sin existir).`,
+          R`En \(x=-1\): da \(\frac{1}{0}\) → <b>infinita</b>.`],
+          r: R`Discontinua en \(x=2\) (removible) y en \(x=-1\) (infinita)` },
+        { part: 'III', t: 'Punto excluido dentro de un trozo', q: R`Encuentre las discontinuidades de \(f(x)=\begin{cases}\dfrac{x^2-4}{x+2} & x\lt 1\\[4pt] 2x-3 & x\ge 1\end{cases}\).`, s: [
+          R`Dentro del primer trozo, \(x=-2\) anula el denominador. Simplificando, \(\frac{(x-2)(x+2)}{x+2}=x-2\to-4\): límite finito, discontinuidad <b>removible</b> en \(x=-2\).`,
+          R`Punto de unión \(x=1\): \(f(1)=2(1)-3=-1\); \(\lim_{x\to1^-}f=1-2=-1\); \(\lim_{x\to1^+}f=-1\).`,
+          R`Los tres coinciden: es continua en \(x=1\).`],
+          r: R`Única discontinuidad: \(x=-2\) (removible)` },
+        { part: 'III', t: 'Parámetro: ecuación lineal', q: R`Halle \(a\) para que \(f(x)=\begin{cases}ax^2-1 & x\lt 2\\ 3x+a & x\ge 2\end{cases}\) sea continua en \(\mathbb{R}\).`, s: [
           R`Cada trozo es un polinomio (continuo). Solo hay que revisar la unión \(x=2\).`,
           R`\(\lim_{x\to2^-}f=4a-1\); \(\ \lim_{x\to2^+}f=6+a\); \(\ f(2)=6+a\).`,
           R`Igualamos: \(4a-1=6+a\Rightarrow 3a=7\Rightarrow a=\frac73\).`],
-          r: R`\(a=\frac73\)` }
+          r: R`\(a=\frac73\)` },
+        { part: 'III', t: 'Parámetro: ecuación cuadrática en un punto fijo', q: R`Halle todos los valores reales de \(a\) para que \(f(x)=\begin{cases}2x+1 & x\le 2\\ x+a^2-2a+3 & x\gt 2\end{cases}\) sea continua en \(\mathbb{R}\).`, s: [
+          R`Unión en \(x=2\): \(f(2)=2(2)+1=5\) y \(\lim_{x\to2^+}f=2+a^2-2a+3=a^2-2a+5\).`,
+          R`\(5=a^2-2a+5\iff a^2-2a=0\iff a(a-2)=0\) (factor común).`,
+          R`Dos soluciones: \(a=0\) o \(a=2\). Con cualquiera de las dos, ambos trozos valen 5 en \(x=2\).`],
+          r: R`\(a=0\) o \(a=2\)` },
+        { part: 'III', t: 'Parámetro: el punto de unión es x = a', q: R`Halle los valores de \(a\) para que \(h(x)=\begin{cases}x^2-2 & x\lt a\\ x+4 & x\ge a\end{cases}\) sea continua en \(\mathbb{R}\).`, s: [
+          R`Los trozos son polinomios: solo hay que imponer continuidad en \(x=a\), evaluando <b>ambos trozos en \(a\)</b>.`,
+          R`\(a^2-2=a+4\iff a^2-a-6=0\).`,
+          R`Inspección: \(m+n=-1\), \(mn=-6\) → \((a-3)(a+2)=0\), así que \(a=3\) o \(a=-2\).`,
+          R`Comprobación: con \(a=3\), ambos valen 7; con \(a=-2\), ambos valen 2.`],
+          r: R`\(a=3\) o \(a=-2\)` }
       ],
       exercises: [
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to 4}\frac{x^2-16}{x-4}\)`, ans: 8, hint: R`Diferencia de cuadrados: \(x^2-16=(x-4)(x+4)\).`, sol: R`\(\frac{(x-4)(x+4)}{x-4}=x+4\to 8\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to 2}\frac{x^2-5x+6}{x^2-4}\)`, ans: -0.25, hint: R`Da 0/0. Factorice ambos: \((x-2)\) está en los dos.`, sol: R`\(\frac{(x-2)(x-3)}{(x-2)(x+2)}=\frac{x-3}{x+2}\to\frac{-1}{4}\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to 9}\frac{\sqrt{x}-3}{x-9}\)`, ans: 1 / 6, hint: R`Multiplique por el conjugado \(\sqrt x+3\).`, sol: R`\(\frac{x-9}{(x-9)(\sqrt x+3)}=\frac{1}{\sqrt x+3}\to\frac16\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to -1}\frac{x^3+1}{x^2+3x+2}\)`, ans: 3, hint: R`Suma de cubos: \(x^3+1=(x+1)(x^2-x+1)\).`, sol: R`\(\frac{(x+1)(x^2-x+1)}{(x+1)(x+2)}=\frac{x^2-x+1}{x+2}\to\frac{1+1+1}{1}=3\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to 1^-}\frac{x+2}{x-1}\) <span class="muted">(escriba inf o -inf si es infinito)</span>`, ans: -Infinity, hint: R`Da \(\frac30\). ¿Qué signo tiene \(x-1\) si \(x\) es un poco menor que 1?`, sol: R`\(x-1\to0^-\), así que \(\frac{3}{0^-}=-\infty\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to\infty}\frac{5x^2-3x}{2x^2+7}\)`, ans: 2.5, hint: R`Mismo grado arriba y abajo.`, sol: R`\(\lim\frac{5x^2}{2x^2}=\frac52=2.5\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{x^3-2}{4x^2+x}\)`, ans: -Infinity, hint: R`Términos principales: \(\frac{x^3}{4x^2}=\frac x4\).`, sol: R`\(\lim_{x\to-\infty}\frac{x}{4}=-\infty\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{2x+1}{\sqrt{4x^2+3}}\)`, ans: -1, hint: R`\(\sqrt{4x^2+3}=|x|\sqrt{4+3/x^2}\) y, como \(x\to-\infty\), \(|x|=-x\).`, sol: R`\(\frac{x(2+\frac1x)}{-x\sqrt{4+\frac3{x^2}}}\to\frac{2}{-2}=-1\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{4\cdot 3^x+1}{3^x+5}\)`, ans: 0.2, hint: R`Si \(x\to-\infty\), entonces \(3^x\to 3^{-\infty}=0\).`, sol: R`\(\frac{4(0)+1}{0+5}=\frac15=0.2\).` },
-        { type: 'num', q: R`\(\displaystyle\lim_{x\to\infty}\log_2\!\left(\frac{8x^2+1}{x^2+3}\right)\)`, ans: 3, hint: R`Primero el límite de la fracción; luego aplique \(\log_2\).`, sol: R`\(\frac{8x^2+1}{x^2+3}\to8\), y \(\log_2 8=3\).` },
-        { type: 'multi', q: R`Sea \(g(x)=\begin{cases}x^2-1 & x\lt 2\\ 5 & x=2\\ 7-x & x\gt 2\end{cases}\). Escriba NE si un límite no existe.`, fields: [
+        // Parte I
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to 3}\frac{x^2+1}{\sqrt{x+6}}\)`, ans: 10 / 3, hint: R`¿El denominador se anula en \(x=3\)? Si no, sustituya.`, sol: R`\(\frac{9+1}{\sqrt9}=\frac{10}{3}\).` },
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to 7}\frac{x^2-49}{x-7}\)`, ans: 14, hint: R`Diferencia de cuadrados: \(x^2-49=(x-7)(x+7)\).`, sol: R`\(\frac{(x-7)(x+7)}{x-7}=x+7\to 14\).` },
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to 5}\frac{x^2-7x+10}{x^2-25}\)`, ans: 0.3, hint: R`Da 0/0. Inspección arriba y diferencia de cuadrados abajo.`, sol: R`\(\frac{(x-5)(x-2)}{(x-5)(x+5)}=\frac{x-2}{x+5}\to\frac{3}{10}\).` },
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to -4}\frac{x^3+4x^2}{x^2-16}\)`, ans: -2, hint: R`Factor común \(x^2\) arriba; diferencia de cuadrados abajo.`, sol: R`\(\frac{x^2(x+4)}{(x-4)(x+4)}=\frac{x^2}{x-4}\to\frac{16}{-8}=-2\).` },
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to 9}\frac{\sqrt{x}-3}{x-9}\)`, ans: 1 / 6, hint: R`Multiplique arriba y abajo por el conjugado \(\sqrt x+3\).`, sol: R`\(\frac{x-9}{(x-9)(\sqrt x+3)}=\frac{1}{\sqrt x+3}\to\frac16\).` },
+        { part: 'I', type: 'num', q: R`\(\displaystyle\lim_{x\to 6}\frac{x-6}{\sqrt{x+3}-3}\)`, ans: 6, hint: R`La raíz está abajo: multiplique por \(\sqrt{x+3}+3\).`, sol: R`\(\frac{(x-6)(\sqrt{x+3}+3)}{x+3-9}=\sqrt{x+3}+3\to6\).` },
+        // Parte II
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to 1^-}\frac{x+2}{x-1}\) <span class="muted">(escriba inf o -inf si es infinito)</span>`, ans: -Infinity, hint: R`Da \(\frac30\). ¿Qué signo tiene \(x-1\) si \(x\) es un poco menor que 1?`, sol: R`\(x-1\to0^-\), así que \(\frac{3}{0^-}=-\infty\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to -2}\frac{5}{(x+2)^2}\)`, ans: Infinity, hint: R`Un cuadrado es positivo por ambos lados.`, sol: R`\((x+2)^2\to0^+\) por ambos lados: \(\frac{5}{0^+}=+\infty\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to\infty}\frac{5x^2-3x}{2x^2+7}\)`, ans: 2.5, hint: R`Mismo grado arriba y abajo.`, sol: R`\(\lim\frac{5x^2}{2x^2}=\frac52=2.5\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{x^3-2}{4x^2+x}\)`, ans: -Infinity, hint: R`Términos dominantes: \(\frac{x^3}{4x^2}=\frac x4\).`, sol: R`\(\lim_{x\to-\infty}\frac{x}{4}=-\infty\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{2x+1}{\sqrt{4x^2+3}}\)`, ans: -1, hint: R`\(\sqrt{4x^2}=2|x|\) y, como \(x\to-\infty\), \(|x|=-x\).`, sol: R`\(\lim\frac{2x}{2|x|}=\lim\frac{2x}{-2x}=-1\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{\sqrt[3]{8x^3+x^2}}{4x-1}\)`, ans: 0.5, hint: R`Índice impar: \(\sqrt[3]{8x^3}=2x\), sin valor absoluto.`, sol: R`\(\lim\frac{2x}{4x}=\frac12\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to-\infty}\frac{4\cdot 3^x+1}{3^x+5}\)`, ans: 0.2, hint: R`Si \(x\to-\infty\), entonces \(3^x\to0\).`, sol: R`\(\frac{4(0)+1}{0+5}=\frac15=0.2\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{t\to\infty}\frac{2^t+1}{5+3^{-t}}\)`, ans: Infinity, hint: R`\(2^t\) crece sin cota; \(3^{-t}=(1/3)^t\to0\).`, sol: R`El numerador \(\to+\infty\) y el denominador \(\to5\gt0\): el límite es \(+\infty\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to\infty}\log_2\!\left(\frac{8x^2+1}{x^2+3}\right)\)`, ans: 3, hint: R`Primero el límite del argumento; luego aplique \(\log_2\).`, sol: R`\(\frac{8x^2+1}{x^2+3}\to8\), y \(\log_2 8=3\).` },
+        { part: 'II', type: 'num', q: R`\(\displaystyle\lim_{x\to\infty}\ln\!\left(\frac{6x+1}{2x+5}\right)\) <span class="muted">(puede escribir ln(…))</span>`, ans: Math.log(3), hint: R`El argumento tiende a una constante positiva.`, sol: R`\(\frac{6x+1}{2x+5}\to3\gt0\), así que el límite es \(\ln 3\approx1.0986\).` },
+        // Parte III
+        { part: 'III', type: 'multi', q: R`Sea \(g(x)=\begin{cases}x^2-1 & x\lt 2\\ 5 & x=2\\ 7-x & x\gt 2\end{cases}\). Escriba NE si un límite no existe.`, fields: [
           { label: R`\(\lim_{x\to2^-}g(x)\)`, ans: 3 }, { label: R`\(\lim_{x\to2^+}g(x)\)`, ans: 5 }, { label: R`\(\lim_{x\to2}g(x)\)`, ans: 'NE' }],
-          hint: R`Use \(x^2-1\) por la izquierda y \(7-x\) por la derecha.`, sol: R`Izquierda: \(4-1=3\). Derecha: \(7-2=5\). Distintos, así que el límite no existe (salto).` },
-        { type: 'mc', q: R`¿Dónde es discontinua \(f(x)=\dfrac{x+3}{x^2+x-6}\) y de qué tipo?`, opts: [
-          R`Solo en \(x=2\), infinita`, R`En \(x=-3\) (evitable) y en \(x=2\) (infinita)`, R`En \(x=-3\) y \(x=2\), ambas infinitas`, R`Es continua en todo \(\mathbb R\)`], ans: 1,
-          hint: R`Factorice el denominador y simplifique.`, sol: R`\(x^2+x-6=(x+3)(x-2)\). Simplificando, \(f=\frac{1}{x-2}\) si \(x\neq-3\). En \(-3\) el límite existe (\(-\frac15\)): evitable. En \(2\) da \(\frac10\): infinita.` },
-        { type: 'num', q: R`Halle \(k\) para que \(f(x)=\begin{cases}kx+5 & x\lt 3\\ x^2-k & x\ge 3\end{cases}\) sea continua en \(x=3\).`, ans: 1, hint: R`Iguale los dos trozos evaluados en 3.`, sol: R`\(3k+5=9-k\Rightarrow 4k=4\Rightarrow k=1\).` },
-        { type: 'num', q: R`Halle \(a\) para que \(p(x)=\begin{cases}x^2+a & x\lt 1\\ 2ax-1 & x\ge 1\end{cases}\) sea continua en \(\mathbb R\).`, ans: 2, hint: R`El único punto dudoso es \(x=1\).`, sol: R`\(1+a=2a-1\Rightarrow a=2\).` }
+          hint: R`Use \(x^2-1\) por la izquierda y \(7-x\) por la derecha.`, sol: R`Izquierda: \(4-1=3\). Derecha: \(7-2=5\). Distintos: el límite no existe (salto).` },
+        { part: 'III', type: 'mc', q: R`¿Es continua \(f(x)=\begin{cases}\dfrac{x^2-16}{x-4} & x\neq4\\[4pt] 8 & x=4\end{cases}\) en \(x=4\)?`, opts: ['Sí, es continua', 'No: discontinuidad removible', 'No: discontinuidad de salto', 'No: discontinuidad infinita'], ans: 0,
+          hint: R`Calcule el límite y compárelo con el valor asignado.`, sol: R`Para \(x\neq4\), \(f(x)=x+4\to8\), y \(f(4)=8\). Los tres valores coinciden: es continua.` },
+        { part: 'III', type: 'multi', q: R`Encuentre y clasifique las discontinuidades de \(f(x)=\dfrac{x^2-1}{x^2+2x-3}\).`, fields: [
+          { label: 'puntos de discontinuidad', set: [-3, 1] }, { label: R`tipo en \(x=1\)`, opts: ['removible', 'salto', 'infinita'], ans: 0 }, { label: R`tipo en \(x=-3\)`, opts: ['removible', 'salto', 'infinita'], ans: 2 }],
+          hint: R`Factorice el denominador original: \(x^2+2x-3=(x+3)(x-1)\).`, sol: R`\(\frac{(x-1)(x+1)}{(x+3)(x-1)}=\frac{x+1}{x+3}\). En \(x=1\) el límite es \(\frac12\): removible. En \(x=-3\) da \(\frac{-2}{0}\): infinita.` },
+        { part: 'III', type: 'mc', q: R`¿Dónde es discontinua \(f(x)=\dfrac{x+3}{x^2+x-6}\) y de qué tipo?`, opts: [
+          R`Solo en \(x=2\), infinita`, R`En \(x=-3\) (removible) y en \(x=2\) (infinita)`, R`En \(x=-3\) y \(x=2\), ambas infinitas`, R`Es continua en todo \(\mathbb R\)`], ans: 1,
+          hint: R`Los puntos excluidos del denominador original siguen excluidos aunque se simplifique.`, sol: R`\(x^2+x-6=(x+3)(x-2)\). En \(-3\) el límite existe (\(-\frac15\)): removible. En \(2\) da \(\frac10\): infinita.` },
+        { part: 'III', type: 'multi', q: R`Encuentre las discontinuidades de \(f(x)=\begin{cases}\dfrac{x^2-9}{x+3} & x\lt 1\\[4pt] x-3 & x\ge 1\end{cases}\).`, fields: [
+          { label: 'puntos de discontinuidad', set: [-3] }, { label: 'tipo', opts: ['removible', 'salto', 'infinita'], ans: 0 }],
+          hint: R`Revise el punto de unión y también el punto excluido dentro del primer trozo.`, sol: R`En \(x=-3\) (dentro del primer trozo) el límite es \(-6\): removible. En \(x=1\): \(f(1)=-2\) y ambos laterales valen \(-2\): continua.` },
+        { part: 'III', type: 'num', q: R`Halle \(k\) para que \(f(x)=\begin{cases}kx+5 & x\lt 3\\ x^2-k & x\ge 3\end{cases}\) sea continua en \(x=3\).`, ans: 1, hint: R`Iguale los dos trozos evaluados en 3.`, sol: R`\(3k+5=9-k\Rightarrow 4k=4\Rightarrow k=1\).` },
+        { part: 'III', type: 'num', q: R`Halle \(a\) para que \(p(x)=\begin{cases}x^2+a & x\lt 1\\ 2ax-1 & x\ge 1\end{cases}\) sea continua en \(\mathbb R\).`, ans: 2, hint: R`El único punto dudoso es \(x=1\).`, sol: R`\(1+a=2a-1\Rightarrow a=2\).` },
+        { part: 'III', type: 'multi', q: R`Halle <b>todos</b> los valores reales de \(a\) para que \(f(x)=\begin{cases}x^2+1 & x\le 2\\ x+a^2-4a+6 & x\gt 2\end{cases}\) sea continua.`, fields: [{ label: R`valores de \(a\)`, set: [1, 3] }],
+          hint: R`\(f(2)=5\). Iguale con \(2+a^2-4a+6\) y resuelva la cuadrática.`, sol: R`\(5=a^2-4a+8\iff a^2-4a+3=0\iff(a-1)(a-3)=0\): \(a=1\) o \(a=3\).` },
+        { part: 'III', type: 'multi', q: R`Halle los valores de \(a\) para que \(f(x)=\begin{cases}x^2+2x & x\lt a\\ 4x+3 & x\ge a\end{cases}\) sea continua en \(\mathbb R\).`, fields: [{ label: R`valores de \(a\)`, set: [-1, 3] }],
+          hint: R`El punto de unión es \(x=a\): evalúe ambos trozos en \(a\).`, sol: R`\(a^2+2a=4a+3\iff a^2-2a-3=0\iff(a-3)(a+1)=0\): \(a=3\) o \(a=-1\).` },
+        { part: 'III', type: 'multi', q: R`Halle los valores de \(a\) para que \(f(x)=\begin{cases}x+1 & x\le 0\\ x+a^2+6a+10 & x\gt 0\end{cases}\) sea continua en \(\mathbb R\).`, fields: [{ label: R`valores de \(a\)`, set: [-3] }],
+          hint: R`Resulta una cuadrática con discriminante 0.`, sol: R`\(1=a^2+6a+10\iff a^2+6a+9=0\iff(a+3)^2=0\): una sola solución (raíz doble), \(a=-3\).` }
       ],
-      gens: ['limFact', 'limInf', 'limCont']
+      gens: ['limFact', 'limRac', 'limSign', 'limInf', 'limRad', 'limExpLog', 'discRational', 'limCont', 'contQuad']
     },
     // =====================================================================
     {

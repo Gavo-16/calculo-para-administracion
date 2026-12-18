@@ -103,8 +103,8 @@
     } else if (ex.type === 'multi') {
       body = `<div class="fields">${ex.fields.map((f, i) => f.opts
         ? `<label class="f"><span>${f.label}</span><select id="${id}-f${i}"><option value="">Elige…</option>${f.opts.map((o, j) => `<option value="${j}">${esc(o)}</option>`).join('')}</select></label>`
-        : `<label class="f"><span>${f.label}</span><input type="text" id="${id}-f${i}" autocomplete="off" spellcheck="false" placeholder="…"></label>`).join('')}</div>
-        <p class="help">Acepta decimales, fracciones o expresiones como <code>e^(-1)</code>. Escribe <code>NE</code> si no existe.</p>`;
+        : `<label class="f${f.set ? ' wide' : ''}"><span>${f.label}</span><input type="text" id="${id}-f${i}" autocomplete="off" spellcheck="false" placeholder="${f.set ? 'ej.: -2; 3' : '…'}"></label>`).join('')}</div>
+        <p class="help">${ex.fields.some((f) => f.set) ? 'Si hay varios valores, sepáralos con punto y coma: <code>-2; 3</code>. El orden no importa. ' : ''}Acepta decimales, fracciones o expresiones como <code>e^(-1)</code>. Escribe <code>NE</code> si no existe.</p>`;
     }
     html(box, `<h3><span class="n">${title}</span>${doneFlag ? '<span class="done-tag">✓ resuelto</span>' : ''}</h3>
       <div class="q">${ex.q}</div>${body}
@@ -145,7 +145,7 @@
         let good = 0;
         ex.fields.forEach((f, i) => {
           const el = box.querySelector(`#${CSS.escape(id)}-f${i}`);
-          const g = f.opts ? (el.value !== '' && +el.value === f.ans) : M.matchNumber(el.value, f.ans, f.tol);
+          const g = f.opts ? (el.value !== '' && +el.value === f.ans) : f.set ? M.matchSet(el.value, f.set, f.tol) : M.matchNumber(el.value, f.ans, f.tol);
           el.style.borderColor = el.value === '' ? '' : (g ? 'var(--ok)' : 'var(--acc)');
           if (g) good++;
         });
@@ -176,9 +176,11 @@
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const goTo = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: smooth(), block: 'start' }); };
 
+  // si el contenido de una unidad cambia (u.ver), su progreso empieza de nuevo
+  const doneKey = (u, i) => `${u.id}${u.ver ? '.' + u.ver : ''}-${i}`;
   function progressOf(u) {
     const n = u.exercises.length;
-    const d = u.exercises.filter((_, i) => S.done[`${u.id}-${i}`]).length;
+    const d = u.exercises.filter((_, i) => S.done[doneKey(u, i)]).length;
     return { n, d, pct: Math.round(100 * d / n) };
   }
   function unitCards() {
@@ -286,10 +288,15 @@
     ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
 
+  // encabezado de parte cuando cambia (unidades organizadas por partes)
+  const partHead = (u, list, i) => (u.parts && list[i].part && (i === 0 || list[i - 1].part !== list[i].part) ? `<h3 class="part">${u.parts[list[i].part]}</h3>` : '');
   function theoryTab(u, c) {
-    html(c, `<div class="narrow theory">
-      <div class="secnav scroll">${u.theory.map((s, i) => `<button type="button" data-s="${i}">${s.t}</button>`).join('')}</div>
-      ${u.theory.map((s, i) => `<article id="${u.id}-s${i}"><h3 class="th">${s.t}</h3>${s.h}</article>`).join('')}
+    const nav = u.parts
+      ? Object.keys(u.parts).map((p) => `<div class="secgrp"><small>${u.parts[p].split(' · ')[0]}</small>${u.theory.map((s, i) => (s.part === p ? `<button type="button" data-s="${i}">${s.t}</button>` : '')).join('')}</div>`).join('')
+      : u.theory.map((s, i) => `<button type="button" data-s="${i}">${s.t}</button>`).join('');
+    html(c, `<div class="narrow theory">${u.notes ? `<p class="muted">${u.notes}</p>` : ''}
+      <div class="secnav scroll${u.parts ? ' grouped' : ''}">${nav}</div>
+      ${u.theory.map((s, i) => `${partHead(u, u.theory, i)}<article id="${u.id}-s${i}"><h3 class="th">${s.t}</h3>${s.h}</article>`).join('')}
       <div class="row-btns" style="margin-top:20px"><button class="btn" data-go="${u.id}:ejemplos">Ver ejemplos resueltos</button><button class="btn ghost" data-go="${u.id}:ejercicios">Ir a los ejercicios</button></div>
     </div>`);
     c.querySelector('.secnav').addEventListener('click', (e) => {
@@ -305,6 +312,8 @@
     u.examples.forEach((ex, i) => {
       const box = document.createElement('div');
       box.className = 'box';
+      const ph = partHead(u, u.examples, i);
+      if (ph) list.insertAdjacentHTML('beforeend', ph);
       html(box, `<h3><span class="n">Ejemplo ${i + 1}</span><span>${ex.t}</span></h3><div class="q">${ex.q}</div>
         <ol class="stepslist"></ol><div class="final" hidden>${ex.r}</div>
         <div class="row-btns"><button class="btn sm" data-a="next">Mostrar primer paso</button><button class="btn sm ghost" data-a="all">Ver todo</button></div>`);
@@ -331,8 +340,10 @@
       <div class="row-btns" style="margin-top:20px"><button class="btn" data-go="${u.id}:practica">Seguir con práctica ilimitada</button></div></div>`);
     const list = c.querySelector('.list');
     u.exercises.forEach((ex, i) => {
-      const id = `${u.id}-${i}`;
-      list.appendChild(exCard(ex, `ex-${id}`, `Ejercicio ${i + 1}`, (ok) => {
+      const ph = partHead(u, u.exercises, i);
+      if (ph) list.insertAdjacentHTML('beforeend', ph);
+      const id = doneKey(u, i);
+      list.appendChild(exCard(ex, `ex-${u.id}-${i}`, `Ejercicio ${i + 1}`, (ok) => {
         if (ok && !S.done[id]) {
           S.done[id] = true; save();
           const q = progressOf(u);
@@ -398,12 +409,14 @@
   const FORMULAS = [
     { u: 'u1', items: [
       R`Bilateral: \(\lim_{x\to a}f=L \iff \lim_{x\to a^-}f=\lim_{x\to a^+}f=L\)`,
-      R`Sustituir primero. \(\frac{0}{0}\): factorizar o racionalizar. \(\frac{k}{0}\): \(\pm\infty\) según signos`,
-      R`\(\frac{k}{\pm\infty}=0\); \(b^{\infty}=\infty\) si \(b\gt1\), \(=0\) si \(0\lt b\lt1\)`,
-      R`\(\ln(\infty)=\infty\), \(\ln(0^+)=-\infty\); con base \(0\lt b\lt 1\) se invierten`,
-      R`\(x\to\pm\infty\) en cocientes de polinomios: solo términos de mayor grado`,
-      R`\(\sqrt{x^2}=|x|\): si \(x\to-\infty\), \(\sqrt{x^2}=-x\)`,
-      R`Continua en \(a\): \(f(a)\) existe, el límite existe y \(\lim_{x\to a}f=f(a)\)`] },
+      R`Sustituir primero. \(\frac{0}{0}\): factor común, diferencia de cuadrados, inspección o conjugado`,
+      R`\(\frac{c}{0^\pm}\) con \(c\neq0\): \(\pm\infty\) según los signos; \(\frac{c}{\pm\infty}=0\)`,
+      R`\(x\to\pm\infty\): solo términos dominantes, \(\frac{a_nx^n}{b_mx^m}=\frac{a_n}{b_m}x^{n-m}\)`,
+      R`\(\sqrt[n]{x^n}=|x|\) si \(n\) es par y \(=x\) si es impar; con \(x\to-\infty\), \(|x|=-x\)`,
+      R`\(a^x\) con \(a\gt1\): \(\to\infty\) si \(x\to\infty\), \(\to0\) si \(x\to-\infty\); con \(0\lt a\lt1\), al revés; \(a^{-x}=(\frac1a)^x\)`,
+      R`\(\ln h\): \(h\to L\gt0\Rightarrow\ln L\); \(h\to0^+\Rightarrow-\infty\); \(h\to\infty\Rightarrow\infty\). Base entre 0 y 1: se invierten`,
+      R`Continua en \(c\): \(\lim_{x\to c^-}f=\lim_{x\to c^+}f=f(c)\). Discontinuidad removible, de salto o infinita`,
+      R`Parámetros: igualar los trozos en la unión (fija o \(x=a\)); si sale cuadrática, buscar todas las raíces`] },
     { u: 'u2', items: [
       R`\(f'(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}\qquad f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}\)`,
       R`Tangente: \(y=f(a)+f'(a)(x-a)\)`,
@@ -461,6 +474,7 @@
       { n: 'Función a trozos, x → 1', t: R`f(x)=\begin{cases}x^2+1 & x\lt1\\ 3 & x=1\\ 3x-1 & x\gt1\end{cases}`, f: (x) => (x < 1 ? x * x + 1 : x === 1 ? 3 : 3 * x - 1), pieces: [{ f: (x) => x * x + 1, domain: [-2, 1] }, { f: (x) => 3 * x - 1, domain: [1, 4] }], a: 1, v: [-1.5, 3, -1, 8], pts: [{ x: 1, y: 2, open: true }, { x: 1, y: 3 }], lim: ['2', '2', '2 (pero f(1) = 3)'] },
       { n: 'Salto: x² − 1 y 7 − x, x → 2', t: R`g(x)=\begin{cases}x^2-1 & x\lt2\\ 7-x & x\ge2\end{cases}`, f: (x) => (x < 2 ? x * x - 1 : 7 - x), pieces: [{ f: (x) => x * x - 1, domain: [-1, 2] }, { f: (x) => 7 - x, domain: [2, 5] }], a: 2, v: [-1, 4.5, -1.5, 6.5], pts: [{ x: 2, y: 3, open: true }, { x: 2, y: 5 }], lim: ['3', '5', 'no existe'] },
       { n: '(2x + 1)/(x − 3), x → 3', t: R`\lim_{x\to3}\frac{2x+1}{x-3}`, f: (x) => (2 * x + 1) / (x - 3), a: 3, v: [-2, 8, -30, 30], vl: [{ x: 3 }], lim: ['−∞', '+∞', 'no existe'] },
+      { n: '−3/(x − 1)², x → 1', t: R`\lim_{x\to1}\frac{-3}{(x-1)^2}`, f: (x) => -3 / ((x - 1) * (x - 1)), a: 1, v: [-2, 4, -40, 5], vl: [{ x: 1 }], lim: ['−∞', '−∞', '−∞'] },
       { n: '(√(x+4) − 3)/(x − 5), x → 5', t: R`\lim_{x\to5}\frac{\sqrt{x+4}-3}{x-5}`, f: (x) => (Math.sqrt(x + 4) - 3) / (x - 5), a: 5, v: [-4, 14, 0, 0.42], pts: [{ x: 5, y: 1 / 6, open: true }], lim: ['1/6', '1/6', '1/6 ≈ 0.1667'] },
       { n: '(3x² − x)/(x² + 1), x → ∞', t: R`\lim_{x\to\infty}\frac{3x^2-x}{x^2+1}`, f: (x) => (3 * x * x - x) / (x * x + 1), a: Infinity, v: [0, 40, -0.5, 4], hl: 3, lim: ['', '', '3'] }
     ];
@@ -505,7 +519,7 @@
       tex(o.t, c.querySelector('#lim-t'));
       const inf = o.a === Infinity;
       html(c.querySelector('#lim-c'), inf
-        ? `Cuando \\(x\\) crece sin parar, \\(f(x)\\to ${o.lim[2]}\\). Términos principales: \\(\\frac{3x^2}{x^2}=3\\). La recta \\(y=3\\) es asíntota horizontal.`
+        ? `Cuando \\(x\\) crece sin parar, \\(f(x)\\to ${o.lim[2]}\\). Términos dominantes: \\(\\frac{3x^2}{x^2}=3\\). La recta \\(y=3\\) es asíntota horizontal.`
         : `Izquierda: <b>${o.lim[0]}</b> · Derecha: <b>${o.lim[1]}</b><br>Límite bilateral: <b>${o.lim[2]}</b>`);
       draw();
     }

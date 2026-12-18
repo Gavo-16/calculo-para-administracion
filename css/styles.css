@@ -113,6 +113,13 @@ code{overflow-wrap:anywhere}
 .secnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .secnav button{flex:none;min-height:40px;background:transparent;cursor:pointer;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink);white-space:nowrap}
 .secnav button:hover{border-color:var(--c1)}
+.secnav.grouped{display:grid;gap:8px;overflow:visible}
+.secgrp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.secgrp button{white-space:normal;text-align:left}
+.secgrp small{flex:none;width:58px;font-family:Outfit,sans-serif;font-weight:600;font-size:13px;color:var(--muted)}
+h3.part{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--c1);border-top:2px solid var(--c1);padding-top:10px;margin:32px 0 4px}
+.list h3.part{margin:20px 0 -4px}
+.list h3.part:first-child,.theory .secnav + h3.part{margin-top:8px}
 .theory article{padding:22px 0;border-bottom:1px solid var(--line)}
 .theory article:last-child{border-bottom:0}
 .key{background:var(--bg2);border-radius:12px;padding:14px 18px;margin:14px 0}
@@ -149,6 +156,7 @@ input[type=text]:focus,select:focus{border-color:var(--c1);outline:none;box-shad
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .fields .f{display:grid;gap:4px}
 .fields .f span{font-size:15px}
+.fields .f.wide{grid-column:1/-1}
 .preview{min-height:28px;font-size:15px;color:var(--muted);margin-top:6px}
 .opts{display:grid;gap:8px}
 .opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
